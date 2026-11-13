@@ -238,27 +238,38 @@ router.post(
     }
 
     if (!providerResponse.ok || !providerData) {
+      const providerCode = providerData?.error?.code;
+      const isCreditBalanceExhausted =
+        providerResponse.status === 429 &&
+        ["credit_balance_exhausted", "insufficient_quota", "billing_hard_limit_reached"].includes(
+          providerCode ?? "",
+        );
       req.log.warn(
         {
           status: providerResponse.status,
-          providerCode: providerData?.error?.code,
+          providerCode,
         },
         "OpenAI returned an unsuccessful response",
       );
-      const isRateLimited = providerResponse.status === 429;
+      const isRateLimited =
+        providerResponse.status === 429 && !isCreditBalanceExhausted;
       const isAuthError =
         providerResponse.status === 401 || providerResponse.status === 403;
-      res.status(isRateLimited ? 503 : 502).json({
-        error: isRateLimited
-          ? "O serviço de IA está temporariamente limitado. Aguarde e tente novamente."
+      res.status(isRateLimited || isCreditBalanceExhausted ? 503 : 502).json({
+        error: isCreditBalanceExhausted
+          ? "A conta OpenAI está sem saldo ou atingiu o limite de créditos. Verifique o faturamento e os limites da conta."
+          : isRateLimited
+            ? "O serviço de IA está temporariamente limitado. Aguarde e tente novamente."
           : isAuthError
             ? "A chave da API de IA não foi aceita. Revise OPENAI_API_KEY em Secrets."
             : "O serviço de IA não conseguiu responder. Tente novamente.",
-        code: isRateLimited
-          ? "AI_PROVIDER_RATE_LIMITED"
-          : isAuthError
-            ? "AI_KEY_REJECTED"
-            : "AI_PROVIDER_ERROR",
+        code: isCreditBalanceExhausted
+          ? "AI_CREDITS_EXHAUSTED"
+          : isRateLimited
+            ? "AI_PROVIDER_RATE_LIMITED"
+            : isAuthError
+              ? "AI_KEY_REJECTED"
+              : "AI_PROVIDER_ERROR",
       });
       return;
     }

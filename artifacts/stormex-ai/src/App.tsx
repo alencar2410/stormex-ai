@@ -272,12 +272,12 @@ function Home() {
           <div className="integration-card">
             <span className="integration-icon"><ShieldCheck size={16} /></span>
             <div>
-              <strong>{isAiConfigured ? 'API configurada' : 'IA não conectada'}</strong>
+              <strong>{isAiConfigured ? 'Chave configurada' : 'IA não conectada'}</strong>
               <span>{isAiConfigured ? statusQuery.data?.model : 'Chave em Secrets necessária'}</span>
             </div>
             <span
               className={`status-dot ${isAiConfigured ? 'status-dot-ready' : ''}`}
-              aria-label={isAiConfigured ? 'API configurada' : 'Integração pendente'}
+              aria-label={isAiConfigured ? 'Chave configurada' : 'Integração pendente'}
             />
           </div>
           <div className="sidebar-footer">
@@ -315,7 +315,7 @@ function Home() {
                 : statusQuery.isError
                   ? 'API indisponível'
                   : isAiConfigured
-                    ? 'API configurada'
+                    ? 'Chave configurada'
                     : 'IA não configurada'}
             </span>
             <div className="topbar-divider" />
@@ -407,14 +407,14 @@ function Home() {
                     {statusQuery.isLoading
                       ? 'Verificando integração...'
                       : isAiConfigured
-                        ? 'API de IA configurada.'
+                        ? 'Chave da API configurada.'
                         : 'A IA ainda não está configurada.'}
                   </strong>
                   <br />
                   {statusQuery.isError
                     ? 'O servidor não está disponível no momento.'
                     : isAiConfigured
-                      ? `Modelo configurado: ${statusQuery.data?.model ?? 'OpenAI'}.`
+                      ? `Modelo selecionado: ${statusQuery.data?.model ?? 'OpenAI'}. A disponibilidade depende da conta OpenAI.`
                       : 'Adicione OPENAI_API_KEY em Secrets para ativar respostas reais.'}
                 </p>
               </div>
