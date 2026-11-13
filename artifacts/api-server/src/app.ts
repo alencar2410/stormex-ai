@@ -35,10 +35,6 @@ app.use(
 app.use(cookieParser(sessionSecret));
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
-app.use("/api", (_req, res, next) => {
-  res.setHeader("Cache-Control", "no-store");
-  next();
-});
 
 app.use("/api", router);
 
