@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "STORMEX AI"
+description = "Interface corporativa de chat com IA, histórico de conversas e estrutura pronta para integração futura com uma API."
+version = "1.0.0"
+id = "artifacts/stormex-ai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25247
+
+[services.development]
+run = "pnpm --filter @workspace/stormex-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/stormex-ai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/stormex-ai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25247"
+BASE_PATH = "/"
