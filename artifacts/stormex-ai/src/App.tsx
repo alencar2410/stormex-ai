@@ -1,5 +1,24 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from '@tanstack/react-query';
+import {
+  getGetConversationMessagesQueryKey,
+  getListConversationsQueryKey,
+  useCreateConversation,
+  useGetChatStatus,
+  useGetConversationMessages,
+  useListConversations,
+  useSendChatMessage,
+} from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -8,6 +27,7 @@ import {
   Bot,
   ChevronDown,
   Info,
+  LoaderCircle,
   Menu,
   MessageSquareText,
   Plus,
@@ -25,39 +45,140 @@ import {
 
 const queryClient = new QueryClient();
 
+function getApiErrorMessage(error: unknown): string {
+  if (error && typeof error === 'object' && 'data' in error) {
+    const data = (error as { data?: unknown }).data;
+    if (
+      data &&
+      typeof data === 'object' &&
+      'error' in data &&
+      typeof data.error === 'string'
+    ) {
+      return data.error;
+    }
+  }
+
+  if (error instanceof Error && error.message.toLowerCase().includes('fetch')) {
+    return 'Não foi possível acessar o servidor. Verifique se a API está ativa.';
+  }
+
+  return 'Não foi possível concluir a solicitação. Tente novamente.';
+}
+
+function MessageItem({
+  role,
+  content,
+  pending = false,
+}: {
+  role: 'user' | 'assistant';
+  content: string;
+  pending?: boolean;
+}) {
+  const isAssistant = role === 'assistant';
+
+  return (
+    <article
+      className={`message-row ${isAssistant ? 'message-row-assistant' : 'message-row-user'} ${pending ? 'message-row-pending' : ''}`}
+      data-testid={`message-${role}-${pending ? 'pending' : 'saved'}`}
+    >
+      <div
+        className={`message-avatar ${isAssistant ? 'message-avatar-ai' : 'message-avatar-user'}`}
+        aria-hidden="true"
+      >
+        {isAssistant ? <Bot size={17} /> : <span>Você</span>}
+      </div>
+      <div className="message-body">
+        <div className="message-author">{isAssistant ? 'STORMEX AI' : 'Você'}</div>
+        <p>{content}</p>
+      </div>
+    </article>
+  );
+}
+
 function Home() {
-  const [conversations, setConversations] = useState<
-    { id: number; title: string }[]
-  >([]);
-  const [activeId, setActiveId] = useState<number | null>(null);
+  const queryClient = useQueryClient();
+  const conversationsQuery = useListConversations();
+  const statusQuery = useGetChatStatus();
+  const createConversation = useCreateConversation();
+  const sendMessage = useSendChatMessage();
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [notice, setNotice] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [pendingMessage, setPendingMessage] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const activeConversation = conversations.find(
-    (conversation) => conversation.id === activeId,
-  );
+  const conversations = conversationsQuery.data ?? [];
+  const activeConversation = conversations.find((item) => item.id === activeId);
+  const messagesQuery = useGetConversationMessages(activeId ?? '', {
+    query: {
+      enabled: Boolean(activeId),
+      queryKey: getGetConversationMessagesQueryKey(activeId ?? ''),
+    },
+  });
+  const messages = messagesQuery.data ?? [];
+  const isSending = sendMessage.isPending;
+  const isAiConfigured = statusQuery.data?.configured ?? false;
 
-  function startConversation() {
-    const id = Date.now();
-    setConversations((items) => [{ id, title: 'Nova conversa' }, ...items]);
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages, pendingMessage]);
+
+  async function startConversation() {
+    setNotice('');
+    setDraft('');
+    setActiveId(null);
+    setSidebarOpen(false);
+    try {
+      const conversation = await createConversation.mutateAsync();
+      setActiveId(conversation.id);
+      await queryClient.invalidateQueries({
+        queryKey: getListConversationsQueryKey(),
+      });
+    } catch (error) {
+      setNotice(getApiErrorMessage(error));
+    }
+  }
+
+  function selectConversation(id: string) {
     setActiveId(id);
     setDraft('');
     setNotice('');
     setSidebarOpen(false);
   }
 
-  function selectConversation(id: number) {
-    setActiveId(id);
-    setDraft('');
-    setNotice('');
-    setSidebarOpen(false);
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!draft.trim()) return;
-    setNotice('A integração de IA ainda não está conectada. Sua mensagem não foi enviada.');
+    const message = draft.trim();
+    if (!message || isSending) return;
+
+    setNotice('');
+    setPendingMessage(message);
+    try {
+      const result = await sendMessage.mutateAsync({
+        data: {
+          message,
+          ...(activeId ? { conversationId: activeId } : {}),
+        },
+      });
+      setActiveId(result.conversation.id);
+      setDraft('');
+      queryClient.setQueryData<NonNullable<typeof messagesQuery.data>>(
+        getGetConversationMessagesQueryKey(result.conversation.id),
+        (current) => [
+          ...(current ?? []),
+          result.userMessage,
+          result.assistantMessage,
+        ],
+      );
+      await queryClient.invalidateQueries({
+        queryKey: getListConversationsQueryKey(),
+      });
+    } catch (error) {
+      setNotice(getApiErrorMessage(error));
+    } finally {
+      setPendingMessage(null);
+    }
   }
 
   return (
@@ -98,7 +219,8 @@ function Home() {
         <button
           type="button"
           className="new-conversation"
-          onClick={startConversation}
+          onClick={() => void startConversation()}
+          disabled={createConversation.isPending}
           data-testid="button-new-conversation"
         >
           <Plus size={18} strokeWidth={2.3} />
@@ -111,7 +233,21 @@ function Home() {
           <span className="history-label">Histórico</span>
         </div>
         <div className="conversation-list" aria-label="Histórico de conversas">
-          {conversations.length ? (
+          {conversationsQuery.isLoading ? (
+            <div className="history-loading" role="status" data-testid="status-loading-conversations">
+              <LoaderCircle size={14} className="spin" />
+              Carregando histórico...
+            </div>
+          ) : conversationsQuery.isError ? (
+            <button
+              type="button"
+              className="history-retry"
+              onClick={() => void conversationsQuery.refetch()}
+              data-testid="button-retry-history"
+            >
+              Não foi possível carregar. Tentar novamente
+            </button>
+          ) : conversations.length ? (
             conversations.map((conversation) => (
               <button
                 type="button"
@@ -136,10 +272,13 @@ function Home() {
           <div className="integration-card">
             <span className="integration-icon"><ShieldCheck size={16} /></span>
             <div>
-              <strong>Integração pendente</strong>
-              <span>API de IA não conectada</span>
+              <strong>{isAiConfigured ? 'API configurada' : 'IA não conectada'}</strong>
+              <span>{isAiConfigured ? statusQuery.data?.model : 'Chave em Secrets necessária'}</span>
             </div>
-            <span className="status-dot" aria-label="Integração pendente" />
+            <span
+              className={`status-dot ${isAiConfigured ? 'status-dot-ready' : ''}`}
+              aria-label={isAiConfigured ? 'API configurada' : 'Integração pendente'}
+            />
           </div>
           <div className="sidebar-footer">
             <span className="sidebar-footer-mark">S</span>
@@ -170,8 +309,14 @@ function Home() {
           </div>
           <div className="topbar-right">
             <span className="connection-state">
-              <span className="connection-dot" />
-              Interface visual
+              <span className={`connection-dot ${isAiConfigured ? 'connection-ready' : ''}`} />
+              {statusQuery.isLoading
+                ? 'Verificando API'
+                : statusQuery.isError
+                  ? 'API indisponível'
+                  : isAiConfigured
+                    ? 'API configurada'
+                    : 'IA não configurada'}
             </span>
             <div className="topbar-divider" />
             <div className="user-mark" aria-label="Identidade STORMEX">S</div>
@@ -180,12 +325,64 @@ function Home() {
 
         <section className="chat-stage">
           <div className="stage-grid" aria-hidden="true" />
-          {activeConversation ? (
-            <div className="conversation-start-state" data-testid="text-empty-conversation">
-              <div className="conversation-orbit"><MessageSquareText size={22} /></div>
-              <span className="eyebrow">CONVERSA EM BRANCO</span>
-              <h1>Um espaço para começar.</h1>
-              <p>As mensagens só serão enviadas quando a integração de IA estiver conectada.</p>
+          {activeId || pendingMessage ? (
+            <div className="conversation-view" data-testid="panel-conversation">
+              {activeId && messagesQuery.isLoading ? (
+                <div className="message-loading" role="status" data-testid="status-loading-history">
+                  <LoaderCircle size={20} className="spin" />
+                  <span>Carregando conversa...</span>
+                </div>
+              ) : activeId && messagesQuery.isError ? (
+                <div className="conversation-start-state" role="alert" data-testid="error-loading-history">
+                  <div className="conversation-orbit"><Info size={22} /></div>
+                  <span className="eyebrow">HISTÓRICO INDISPONÍVEL</span>
+                  <h1>Não foi possível abrir.</h1>
+                  <p>{getApiErrorMessage(messagesQuery.error)}</p>
+                </div>
+              ) : activeId && messages.length === 0 && !pendingMessage ? (
+                <div className="conversation-start-state" data-testid="text-empty-conversation">
+                  <div className="conversation-orbit"><MessageSquareText size={22} /></div>
+                  <span className="eyebrow">CONVERSA EM BRANCO</span>
+                  <h1>Um espaço para começar.</h1>
+                  <p>
+                    {isAiConfigured
+                      ? 'Envie uma mensagem para iniciar uma conversa com a STORMEX AI.'
+                      : 'Adicione OPENAI_API_KEY em Secrets para ativar respostas reais.'}
+                  </p>
+                </div>
+              ) : (
+                <div
+                  className="message-list"
+                  role="log"
+                  aria-live="polite"
+                  aria-busy={isSending}
+                  data-testid="list-chat-messages"
+                >
+                  {messages.map((message) => (
+                    <MessageItem
+                      key={message.id}
+                      role={message.role}
+                      content={message.content}
+                    />
+                  ))}
+                  {pendingMessage && (
+                    <>
+                      <MessageItem role="user" content={pendingMessage} pending />
+                      <article className="message-row message-row-assistant message-row-pending" data-testid="status-ai-responding">
+                        <div className="message-avatar message-avatar-ai"><Bot size={17} /></div>
+                        <div className="message-body">
+                          <div className="message-author">STORMEX AI</div>
+                          <p className="message-waiting">
+                            <LoaderCircle size={15} className="spin" />
+                            Consultando a API...
+                          </p>
+                        </div>
+                      </article>
+                    </>
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+              )}
             </div>
           ) : (
             <div className="welcome-content">
@@ -205,7 +402,21 @@ function Home() {
               <div className="welcome-rule"><span /></div>
               <div className="workspace-note">
                 <span className="note-icon"><ShieldCheck size={17} /></span>
-                  <p><strong>Um workspace pronto para sua equipe.</strong><br />Conecte uma API para habilitar respostas.</p>
+                <p>
+                  <strong>
+                    {statusQuery.isLoading
+                      ? 'Verificando integração...'
+                      : isAiConfigured
+                        ? 'API de IA configurada.'
+                        : 'A IA ainda não está configurada.'}
+                  </strong>
+                  <br />
+                  {statusQuery.isError
+                    ? 'O servidor não está disponível no momento.'
+                    : isAiConfigured
+                      ? `Modelo configurado: ${statusQuery.data?.model ?? 'OpenAI'}.`
+                      : 'Adicione OPENAI_API_KEY em Secrets para ativar respostas reais.'}
+                </p>
               </div>
             </div>
           )}
@@ -213,7 +424,7 @@ function Home() {
 
         <footer className="composer-dock">
           {notice && (
-            <div className="integration-notice" role="status" data-testid="status-integration-not-connected">
+            <div className="integration-notice" role="alert" data-testid="status-chat-error">
                 <span className="notice-mark"><Info size={13} /></span>
               <span>{notice}</span>
               <button type="button" aria-label="Dispensar aviso" onClick={() => setNotice('')} data-testid="button-dismiss-notice">
@@ -242,16 +453,24 @@ function Home() {
               <button
                 type="submit"
                 className="send-button"
-                disabled={!draft.trim()}
+                disabled={!draft.trim() || isSending}
                 aria-label="Enviar mensagem"
                 data-testid="button-send-message"
               >
-                <span>Enviar</span>
-                <Send size={15} />
+                <span>{isSending ? 'Enviando' : 'Enviar'}</span>
+                {isSending ? (
+                  <LoaderCircle size={15} className="spin" />
+                ) : (
+                  <Send size={15} />
+                )}
               </button>
             </div>
           </form>
-          <p className="composer-disclaimer">A IA ainda não está conectada. Nenhuma mensagem será enviada.</p>
+          <p className="composer-disclaimer">
+            {isAiConfigured
+              ? 'Respostas geradas por IA podem conter erros. Verifique informações importantes.'
+              : 'A IA ainda não está configurada. Nenhuma resposta será simulada.'}
+          </p>
         </footer>
       </main>
     </div>
