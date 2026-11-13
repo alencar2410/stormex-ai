@@ -1,4 +1,4 @@
-import express, { type ErrorRequestHandler, type Express } from "express";
+import express, { type Express } from "express";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import router from "./routes";
@@ -41,15 +41,5 @@ app.use("/api", (_req, res, next) => {
 });
 
 app.use("/api", router);
-
-const apiErrorHandler: ErrorRequestHandler = (error, req, res, _next) => {
-  req.log.error({ err: error }, "Unhandled API error");
-  res.status(500).json({
-    error: "Ocorreu um erro interno. Tente novamente.",
-    code: "INTERNAL_ERROR",
-  });
-};
-
-app.use(apiErrorHandler);
 
 export default app;
