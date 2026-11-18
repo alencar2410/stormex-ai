@@ -15,42 +15,28 @@ import { ownerSession } from "../middlewares/owner-session";
 import { sameOriginWrite } from "../middlewares/same-origin-write";
 
 const router: IRouter = Router();
-const DEFAULT_MODEL = "gpt-5-mini";
+const GROQ_MODEL = "openai/gpt-oss-20b";
 const MAX_CONTEXT_MESSAGES = 30;
-const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
+const GROQ_CHAT_COMPLETIONS_URL =
+  "https://api.groq.com/openai/v1/chat/completions";
 
-type OpenAiResponse = {
-  output_text?: unknown;
-  output?: Array<{
-    type?: string;
-    content?: Array<{ type?: string; text?: string }>;
+type GroqChatCompletion = {
+  choices?: Array<{
+    message?: { content?: unknown };
   }>;
-  error?: { code?: string };
+  error?: { code?: string; type?: string };
 };
 
-function selectedModel(): string {
-  return process.env.OPENAI_MODEL?.trim() || DEFAULT_MODEL;
-}
-
-function extractText(response: OpenAiResponse): string {
-  if (typeof response.output_text === "string") {
-    return response.output_text.trim();
-  }
-
-  return (response.output ?? [])
-    .filter((item) => item.type === "message")
-    .flatMap((item) => item.content ?? [])
-    .filter((item) => item.type === "output_text" && typeof item.text === "string")
-    .map((item) => item.text ?? "")
-    .join("")
-    .trim();
+function extractText(response: GroqChatCompletion): string {
+  const content = response.choices?.[0]?.message?.content;
+  return typeof content === "string" ? content.trim() : "";
 }
 
 router.get("/chat/status", (_req, res): void => {
   res.json(
     GetChatStatusResponse.parse({
-      configured: Boolean(process.env.OPENAI_API_KEY),
-      model: selectedModel(),
+      configured: Boolean(process.env.GROQ_API_KEY),
+      model: GROQ_MODEL,
     }),
   );
 });
@@ -149,10 +135,10 @@ router.post(
       return;
     }
 
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
       res.status(503).json({
-        error: "A IA ainda não está configurada. Adicione OPENAI_API_KEY em Secrets para ativar o chat.",
+        error: "A integração ainda não está configurada. Adicione GROQ_API_KEY em Secrets para ativar o chat.",
         code: "AI_NOT_CONFIGURED",
       });
       return;
@@ -191,7 +177,12 @@ router.post(
         .orderBy(asc(messagesTable.createdAt));
     }
 
-    const input = [
+    const messages = [
+      {
+        role: "system" as const,
+        content:
+          "Você é a STORMEX AI, uma assistente corporativa clara e cuidadosa. Responda em português do Brasil, a menos que o usuário peça outro idioma. Não invente fatos e indique incertezas.",
+      },
       ...history.slice(-MAX_CONTEXT_MESSAGES).map((item) => ({
         role: item.role,
         content: item.content,
@@ -201,23 +192,21 @@ router.post(
 
     let providerResponse: Response;
     try {
-      providerResponse = await fetch(OPENAI_RESPONSES_URL, {
+      providerResponse = await fetch(GROQ_CHAT_COMPLETIONS_URL, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: selectedModel(),
-          instructions:
-            "Você é a STORMEX AI, uma assistente corporativa clara e cuidadosa. Responda em português do Brasil, a menos que o usuário peça outro idioma. Não invente fatos e indique incertezas.",
-          input,
-          max_output_tokens: 1024,
+          model: GROQ_MODEL,
+          messages,
+          max_completion_tokens: 1024,
         }),
         signal: AbortSignal.timeout(45_000),
       });
     } catch (error) {
-      req.log.error({ err: error }, "OpenAI request failed");
+      req.log.error({ err: error }, "Groq request failed");
       const timedOut =
         error instanceof Error &&
         (error.name === "TimeoutError" || error.name === "AbortError");
@@ -230,46 +219,36 @@ router.post(
       return;
     }
 
-    let providerData: OpenAiResponse | null = null;
+    let providerData: GroqChatCompletion | null = null;
     try {
-      providerData = (await providerResponse.json()) as OpenAiResponse;
+      providerData = (await providerResponse.json()) as GroqChatCompletion;
     } catch {
       providerData = null;
     }
 
     if (!providerResponse.ok || !providerData) {
       const providerCode = providerData?.error?.code;
-      const isCreditBalanceExhausted =
-        providerResponse.status === 429 &&
-        ["credit_balance_exhausted", "insufficient_quota", "billing_hard_limit_reached"].includes(
-          providerCode ?? "",
-        );
       req.log.warn(
         {
           status: providerResponse.status,
           providerCode,
         },
-        "OpenAI returned an unsuccessful response",
+        "Groq returned an unsuccessful response",
       );
-      const isRateLimited =
-        providerResponse.status === 429 && !isCreditBalanceExhausted;
+      const isRateLimited = providerResponse.status === 429;
       const isAuthError =
         providerResponse.status === 401 || providerResponse.status === 403;
-      res.status(isRateLimited || isCreditBalanceExhausted ? 503 : 502).json({
-        error: isCreditBalanceExhausted
-          ? "A conta OpenAI está sem saldo ou atingiu o limite de créditos. Verifique o faturamento e os limites da conta."
-          : isRateLimited
-            ? "O serviço de IA está temporariamente limitado. Aguarde e tente novamente."
+      res.status(isRateLimited ? 429 : 502).json({
+        error: isRateLimited
+          ? "O limite de uso da Groq foi atingido. Aguarde a renovação do limite gratuito ou confira os limites da sua conta."
           : isAuthError
-            ? "A chave da API de IA não foi aceita. Revise OPENAI_API_KEY em Secrets."
-            : "O serviço de IA não conseguiu responder. Tente novamente.",
-        code: isCreditBalanceExhausted
-          ? "AI_CREDITS_EXHAUSTED"
-          : isRateLimited
-            ? "AI_PROVIDER_RATE_LIMITED"
-            : isAuthError
-              ? "AI_KEY_REJECTED"
-              : "AI_PROVIDER_ERROR",
+            ? "A chave GROQ_API_KEY foi rejeitada pela Groq. Revise a chave nos Secrets."
+            : "A Groq não conseguiu responder. Verifique a conexão, o modelo e os limites da conta.",
+        code: isRateLimited
+          ? "GROQ_RATE_LIMITED"
+          : isAuthError
+            ? "GROQ_KEY_REJECTED"
+            : "GROQ_PROVIDER_ERROR",
       });
       return;
     }

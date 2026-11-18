@@ -272,12 +272,12 @@ function Home() {
           <div className="integration-card">
             <span className="integration-icon"><ShieldCheck size={16} /></span>
             <div>
-              <strong>{isAiConfigured ? 'Chave configurada' : 'IA não conectada'}</strong>
+              <strong>{isAiConfigured ? 'Chave Groq encontrada' : 'Groq não configurada'}</strong>
               <span>{isAiConfigured ? statusQuery.data?.model : 'Chave em Secrets necessária'}</span>
             </div>
             <span
               className={`status-dot ${isAiConfigured ? 'status-dot-ready' : ''}`}
-              aria-label={isAiConfigured ? 'Chave configurada' : 'Integração pendente'}
+              aria-label={isAiConfigured ? 'Chave Groq encontrada' : 'Integração pendente'}
             />
           </div>
           <div className="sidebar-footer">
@@ -315,7 +315,7 @@ function Home() {
                 : statusQuery.isError
                   ? 'API indisponível'
                   : isAiConfigured
-                    ? 'Chave configurada'
+                    ? 'Chave Groq encontrada'
                     : 'IA não configurada'}
             </span>
             <div className="topbar-divider" />
@@ -347,7 +347,7 @@ function Home() {
                   <p>
                     {isAiConfigured
                       ? 'Envie uma mensagem para iniciar uma conversa com a STORMEX AI.'
-                      : 'Adicione OPENAI_API_KEY em Secrets para ativar respostas reais.'}
+                      : 'Adicione GROQ_API_KEY em Secrets para ativar respostas reais.'}
                   </p>
                 </div>
               ) : (
@@ -407,15 +407,15 @@ function Home() {
                     {statusQuery.isLoading
                       ? 'Verificando integração...'
                       : isAiConfigured
-                        ? 'Chave da API configurada.'
+                        ? 'Chave Groq encontrada.'
                         : 'A IA ainda não está configurada.'}
                   </strong>
                   <br />
                   {statusQuery.isError
                     ? 'O servidor não está disponível no momento.'
                     : isAiConfigured
-                      ? `Modelo selecionado: ${statusQuery.data?.model ?? 'OpenAI'}. A disponibilidade depende da conta OpenAI.`
-                      : 'Adicione OPENAI_API_KEY em Secrets para ativar respostas reais.'}
+                      ? `Modelo da Groq: ${statusQuery.data?.model ?? 'openai/gpt-oss-20b'}. Limites gratuitos da Groq se aplicam.`
+                      : 'Adicione GROQ_API_KEY em Secrets para ativar respostas reais.'}
                 </p>
               </div>
             </div>
