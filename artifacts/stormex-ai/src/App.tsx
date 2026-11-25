@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useRef,
@@ -5,6 +6,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
+import ReactMarkdown from 'react-markdown';
 import {
   QueryClient,
   QueryClientProvider,
@@ -88,8 +90,14 @@ function MessageItem({
         {isAssistant ? <Bot size={17} /> : <span>Você</span>}
       </div>
       <div className="message-body">
-        <div className="message-author">{isAssistant ? 'STORMEX AI' : 'Você'}</div>
-        <p>{content}</p>
+        <div className="message-author">
+          {isAssistant ? 'STORMEX AI' : 'Você'}
+        </div>
+        {isAssistant ? (
+          <ReactMarkdown>{content}</ReactMarkdown>
+        ) : (
+          <p>{content}</p>
+        )}
       </div>
     </article>
   );
@@ -275,7 +283,6 @@ function Home() {
             />
           </div>
           <div className="sidebar-footer">
-            
             <span>STORMEX AI</span>
             <span className="footer-version">WORKSPACE</span>
           </div>
@@ -419,7 +426,7 @@ function Home() {
         <footer className="composer-dock">
           {notice && (
             <div className="integration-notice" role="alert" data-testid="status-chat-error">
-                <span className="notice-mark"><Info size={13} /></span>
+              <span className="notice-mark"><Info size={13} /></span>
               <span>{notice}</span>
               <button type="button" aria-label="Dispensar aviso" onClick={() => setNotice('')} data-testid="button-dismiss-notice">
                 <X size={15} />
@@ -473,8 +480,6 @@ function Home() {
 
 function Router() {
   return (
-    // Keep a shared shell (sidebar, navbar) outside the boundary so it
-    // survives a page crash.
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Home} />
