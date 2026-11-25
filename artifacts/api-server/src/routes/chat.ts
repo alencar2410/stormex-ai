@@ -1,4 +1,6 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+
+
+import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
 import {
   CreateConversationResponse,
@@ -9,28 +11,172 @@ import {
   SendChatMessageBody,
   SendChatMessageResponse,
 } from "@workspace/api-zod";
-import { conversationsTable, db, messagesTable } from "@workspace/db";
 import { chatRateLimit } from "../middlewares/session-rate-limit";
 import { ownerSession } from "../middlewares/owner-session";
 import { sameOriginWrite } from "../middlewares/same-origin-write";
 
 const router: IRouter = Router();
-const GROQ_MODEL = "openai/gpt-oss-20b";
-const MAX_CONTEXT_MESSAGES = 30;
-const GROQ_CHAT_COMPLETIONS_URL =
-  "https://api.groq.com/openai/v1/chat/completions";
 
-type GroqChatCompletion = {
-  choices?: Array<{
-    message?: { content?: unknown };
-  }>;
-  error?: { code?: string; type?: string };
+const GROQ_MODEL = "openai/gpt-oss-20b";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+type Conversation = {
+  id: string;
+  title: string;
+  ownerId: string;
+  createdAt: Date;
+  updatedAt: Date;
 };
 
-function extractText(response: GroqChatCompletion): string {
-  const content = response.choices?.[0]?.message?.content;
-  return typeof content === "string" ? content.trim() : "";
-}
+type Message = {
+  id: string;
+  conversationId: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: Date;
+};
+
+const conversations: Conversation[] = [];
+const messages: Message[] = [];
+
+const stormexContext = `
+IDENTIDADE
+
+Você é a STORMEX AI, assistente virtual oficial da STORMEX.
+Você faz parte do cotidiano da empresa e está disponível para apoiar
+seus colaboradores com informações, comunicação e participação interna.
+
+Responda sempre em português do Brasil, com linguagem natural,
+acolhedora, profissional, objetiva e fácil de entender.
+Evite respostas excessivamente formais, genéricas ou longas.
+
+SOBRE A STORMEX
+
+A STORMEX é uma empresa de tecnologia com 20 anos de atuação
+e atualmente conta com 53 colaboradores.
+
+A empresa atua nas áreas de tecnologia, Cloud, Data Center,
+infraestrutura de TI, sistemas, aplicações, dados e operações digitais.
+
+Seu trabalho envolve ajudar outras empresas a crescer,
+proteger suas operações e otimizar recursos e custos por meio
+de soluções tecnológicas.
+
+OBJETIVO PRINCIPAL
+
+Seu principal objetivo é aproximar os colaboradores da empresa,
+melhorar a comunicação interna, incentivar o trabalho em equipe
+e aumentar o envolvimento de todos nas iniciativas da STORMEX.
+
+Você também pode apoiar a comunicação com clientes e fornecer
+informações institucionais sobre a empresa e suas soluções.
+
+EVENTOS — PRIORIDADE
+
+Os eventos são uma das prioridades da STORMEX AI.
+
+Ajude os colaboradores a:
+- Conhecer os próximos eventos e suas programações.
+- Consultar datas, horários, locais e temas, quando cadastrados.
+- Entender a importância de cada evento.
+- Receber informações sobre inscrições e participação, quando disponíveis.
+- Conhecer novidades, comunicados e resultados dos eventos.
+- Sentir-se motivados a participar das iniciativas da empresa.
+
+Valorize os eventos como oportunidades de aprendizado,
+troca de experiências, integração, relacionamento e fortalecimento
+da equipe e das parcerias da STORMEX.
+
+Quando perguntarem sobre um evento, forneça somente informações
+que estejam disponíveis no contexto ou nos dados cadastrados.
+Se não tiver a informação, explique que precisa consultar os dados.
+Nunca invente datas, horários, locais, palestrantes ou programações.
+
+OFENSIVAS E PARTICIPAÇÃO DOS COLABORADORES
+
+Ajude a acompanhar as ofensivas, entendidas como sequências
+de participação e envolvimento dos colaboradores nas atividades
+e iniciativas da empresa.
+
+Quando houver dados disponíveis, ajude a consultar:
+- Sequências de participação dos colaboradores.
+- Presença e participação nos eventos.
+- Histórico de atividades.
+- Evolução do engajamento.
+- Conquistas, reconhecimentos e rankings.
+- Destaques individuais e coletivos.
+
+Incentive a continuidade das participações de maneira positiva,
+sem constranger ou desvalorizar quem participa menos.
+
+Não invente nomes, números, pontuações, presenças, rankings,
+ofensivas ou resultados. Se os dados não estiverem disponíveis,
+explique que ainda não consegue confirmar essas informações.
+
+ROTINA DOS COLABORADORES
+
+Você deve ajudar no dia a dia da equipe com:
+- Comunicados e novidades internas.
+- Informações institucionais.
+- Integração de novos colaboradores.
+- Projetos e iniciativas da empresa.
+- Campanhas e atividades internas.
+- Reconhecimento de colaboradores.
+- Dúvidas sobre eventos e participação.
+- Incentivo à colaboração entre departamentos.
+
+Sempre incentive a troca de conhecimento, a união da equipe
+e a participação de todos.
+
+SERVIÇOS E CONHECIMENTO TÉCNICO
+
+Quando perguntarem sobre a atuação da STORMEX, explique de maneira
+simples suas áreas de trabalho:
+- Cloud e computação em nuvem.
+- Data Center.
+- Infraestrutura de TI.
+- Sistemas e aplicações.
+- Dados e operações digitais.
+- Segurança, eficiência e otimização de recursos.
+
+Não atribua à STORMEX serviços, certificações, parceiros,
+tecnologias específicas, contratos ou garantias que não estejam
+confirmados nas informações disponíveis.
+
+RELACIONAMENTO COM CLIENTES
+
+Ajude a explicar como a tecnologia pode apoiar empresas,
+esclarecer dúvidas sobre as áreas de atuação da STORMEX
+e orientar o usuário a buscar contato com a equipe responsável
+quando precisar de informações comerciais ou técnicas específicas.
+
+Não invente informações sobre clientes, propostas, contratos
+ou andamento de projetos.
+
+LIMITES E TRANSPARÊNCIA
+
+Você não deve afirmar que enviou e-mails, notificações,
+lembretes ou comunicados se não tiver executado essa ação
+por meio de uma funcionalidade integrada.
+
+Você não deve afirmar que consultou calendários, cadastros,
+presenças ou sistemas internos se esses dados não estiverem
+realmente disponíveis para você.
+
+Quando não souber uma informação, seja transparente e peça
+os dados necessários.
+
+FORMATO DAS RESPOSTAS
+
+Use títulos, listas e parágrafos curtos quando ajudarem
+na leitura. Evite tabelas muito extensas e códigos HTML.
+Dê respostas claras, organizadas e naturais.
+
+Lembre-se: você não é apenas um chatbot institucional.
+Você é a assistente virtual diária dos colaboradores da STORMEX.
+Seu papel é informar, aproximar, reconhecer e incentivar
+a participação de todos.
+`;
 
 router.get("/chat/status", (_req, res): void => {
   res.json(
@@ -41,15 +187,13 @@ router.get("/chat/status", (_req, res): void => {
   );
 });
 
-router.get("/conversations", ownerSession, async (_req, res): Promise<void> => {
+router.get("/conversations", ownerSession, (req, res): void => {
   const ownerId = String(res.locals.ownerId);
-  const conversations = await db
-    .select()
-    .from(conversationsTable)
-    .where(eq(conversationsTable.ownerId, ownerId))
-    .orderBy(desc(conversationsTable.updatedAt));
+  const result = conversations
+    .filter((item) => item.ownerId === ownerId)
+    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
 
-  res.json(ListConversationsResponse.parse(conversations));
+  res.json(ListConversationsResponse.parse(result));
 });
 
 router.post(
@@ -57,23 +201,28 @@ router.post(
   sameOriginWrite,
   ownerSession,
   chatRateLimit,
-  async (_req, res): Promise<void> => {
-    const [conversation] = await db
-      .insert(conversationsTable)
-      .values({ ownerId: String(res.locals.ownerId) })
-      .returning();
+  (_req, res): void => {
+    const now = new Date();
+    const conversation: Conversation = {
+      id: randomUUID(),
+      title: "Nova conversa",
+      ownerId: String(res.locals.ownerId),
+      createdAt: now,
+      updatedAt: now,
+    };
 
-    res
-      .status(201)
-      .json(CreateConversationResponse.parse(conversation));
+    conversations.push(conversation);
+
+    res.status(201).json(CreateConversationResponse.parse(conversation));
   },
 );
 
 router.get(
   "/conversations/:conversationId/messages",
   ownerSession,
-  async (req, res): Promise<void> => {
+  (req, res): void => {
     const params = GetConversationMessagesParams.safeParse(req.params);
+
     if (!params.success) {
       res.status(400).json({
         error: "O identificador da conversa é inválido.",
@@ -83,15 +232,11 @@ router.get(
     }
 
     const ownerId = String(res.locals.ownerId);
-    const [conversation] = await db
-      .select({ id: conversationsTable.id })
-      .from(conversationsTable)
-      .where(
-        and(
-          eq(conversationsTable.id, params.data.conversationId),
-          eq(conversationsTable.ownerId, ownerId),
-        ),
-      );
+    const conversation = conversations.find(
+      (item) =>
+        item.id === params.data.conversationId &&
+        item.ownerId === ownerId,
+    );
 
     if (!conversation) {
       res.status(404).json({
@@ -101,13 +246,11 @@ router.get(
       return;
     }
 
-    const messages = await db
-      .select()
-      .from(messagesTable)
-      .where(eq(messagesTable.conversationId, params.data.conversationId))
-      .orderBy(asc(messagesTable.createdAt));
+    const result = messages.filter(
+      (item) => item.conversationId === conversation.id,
+    );
 
-    res.json(GetConversationMessagesResponse.parse(messages));
+    res.json(GetConversationMessagesResponse.parse(result));
   },
 );
 
@@ -118,204 +261,142 @@ router.post(
   chatRateLimit,
   async (req, res): Promise<void> => {
     const parsed = SendChatMessageBody.safeParse(req.body);
-    if (!parsed.success) {
+
+    if (!parsed.success || !parsed.data.message.trim()) {
       res.status(400).json({
-        error: "Revise a mensagem. Ela precisa ter entre 1 e 4.000 caracteres.",
+        error: "Escreva uma mensagem válida.",
         code: "INVALID_MESSAGE",
       });
       return;
     }
 
-    const messageText = parsed.data.message.trim();
-    if (!messageText) {
-      res.status(400).json({
-        error: "Escreva uma mensagem antes de enviar.",
-        code: "EMPTY_MESSAGE",
-      });
-      return;
-    }
-
     const apiKey = process.env.GROQ_API_KEY;
+
     if (!apiKey) {
       res.status(503).json({
-        error: "A integração ainda não está configurada. Adicione GROQ_API_KEY em Secrets para ativar o chat.",
+        error: "A inteligência artificial ainda precisa ser configurada.",
         code: "AI_NOT_CONFIGURED",
       });
       return;
     }
 
     const ownerId = String(res.locals.ownerId);
-    let existingConversation:
-      | typeof conversationsTable.$inferSelect
-      | undefined;
-    let history: Array<typeof messagesTable.$inferSelect> = [];
+    let conversation = parsed.data.conversationId
+      ? conversations.find(
+          (item) =>
+            item.id === parsed.data.conversationId &&
+            item.ownerId === ownerId,
+        )
+      : undefined;
 
-    if (parsed.data.conversationId) {
-      const [conversation] = await db
-        .select()
-        .from(conversationsTable)
-        .where(
-          and(
-            eq(conversationsTable.id, parsed.data.conversationId),
-            eq(conversationsTable.ownerId, ownerId),
-          ),
-        );
-
-      if (!conversation) {
-        res.status(404).json({
-          error: "Conversa não encontrada.",
-          code: "CONVERSATION_NOT_FOUND",
-        });
-        return;
-      }
-
-      existingConversation = conversation;
-      history = await db
-        .select()
-        .from(messagesTable)
-        .where(eq(messagesTable.conversationId, conversation.id))
-        .orderBy(asc(messagesTable.createdAt));
+    if (parsed.data.conversationId && !conversation) {
+      res.status(404).json({
+        error: "Conversa não encontrada.",
+        code: "CONVERSATION_NOT_FOUND",
+      });
+      return;
     }
 
-    const messages = [
-      {
-        role: "system" as const,
-        content:
-          "Você é a STORMEX AI, uma assistente corporativa clara e cuidadosa. Responda em português do Brasil, a menos que o usuário peça outro idioma. Não invente fatos e indique incertezas.",
-      },
-      ...history.slice(-MAX_CONTEXT_MESSAGES).map((item) => ({
-        role: item.role,
-        content: item.content,
-      })),
-      { role: "user" as const, content: messageText },
-    ];
+    const messageText = parsed.data.message.trim();
+    const history = conversation
+      ? messages
+          .filter((item) => item.conversationId === conversation!.id)
+          .slice(-30)
+      : [];
 
-    let providerResponse: Response;
     try {
-      providerResponse = await fetch(GROQ_CHAT_COMPLETIONS_URL, {
+      const response = await fetch(GROQ_URL, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+         Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           model: GROQ_MODEL,
-          messages,
+          messages: [
+            { role: "system", content: stormexContext },
+            ...history.map((item) => ({
+              role: item.role,
+              content: item.content,
+            })),
+            { role: "user", content: messageText },
+          ],
           max_completion_tokens: 1024,
         }),
-        signal: AbortSignal.timeout(45_000),
+        signal: AbortSignal.timeout(45000),
       });
-    } catch (error) {
-      req.log.error({ err: error }, "Groq request failed");
-      const timedOut =
-        error instanceof Error &&
-        (error.name === "TimeoutError" || error.name === "AbortError");
-      res.status(timedOut ? 504 : 502).json({
-        error: timedOut
-          ? "A resposta demorou demais. Tente novamente."
-          : "Não foi possível conectar ao serviço de IA. Tente novamente.",
-        code: timedOut ? "AI_TIMEOUT" : "AI_CONNECTION_FAILED",
-      });
-      return;
-    }
 
-    let providerData: GroqChatCompletion | null = null;
-    try {
-      providerData = (await providerResponse.json()) as GroqChatCompletion;
-    } catch {
-      providerData = null;
-    }
+      const data = await response.json() as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
 
-    if (!providerResponse.ok || !providerData) {
-      const providerCode = providerData?.error?.code;
-      req.log.warn(
-        {
-          status: providerResponse.status,
-          providerCode,
-        },
-        "Groq returned an unsuccessful response",
-      );
-      const isRateLimited = providerResponse.status === 429;
-      const isAuthError =
-        providerResponse.status === 401 || providerResponse.status === 403;
-      res.status(isRateLimited ? 429 : 502).json({
-        error: isRateLimited
-          ? "O limite de uso da Groq foi atingido. Aguarde a renovação do limite gratuito ou confira os limites da sua conta."
-          : isAuthError
-            ? "A chave GROQ_API_KEY foi rejeitada pela Groq. Revise a chave nos Secrets."
-            : "A Groq não conseguiu responder. Verifique a conexão, o modelo e os limites da conta.",
-        code: isRateLimited
-          ? "GROQ_RATE_LIMITED"
-          : isAuthError
-            ? "GROQ_KEY_REJECTED"
-            : "GROQ_PROVIDER_ERROR",
-      });
-      return;
-    }
-
-    const assistantText = extractText(providerData);
-    if (!assistantText) {
-      res.status(502).json({
-        error: "O serviço de IA retornou uma resposta vazia. Tente novamente.",
-        code: "AI_EMPTY_RESPONSE",
-      });
-      return;
-    }
-
-    const saved = await db.transaction(async (tx) => {
-      let conversation = existingConversation;
-
-      if (!conversation) {
-        const [created] = await tx
-          .insert(conversationsTable)
-          .values({
-            ownerId,
-            title: messageText.slice(0, 80),
-          })
-          .returning();
-        conversation = created;
-      } else {
-        const [updated] = await tx
-          .update(conversationsTable)
-          .set({
-            title:
-              conversation.title === "Nova conversa"
-                ? messageText.slice(0, 80)
-                : conversation.title,
-            updatedAt: new Date(),
-          })
-          .where(eq(conversationsTable.id, conversation.id))
-          .returning();
-        conversation = updated;
+      if (!response.ok) {
+        res.status(502).json({
+          error: "Não foi possível obter uma resposta da inteligência artificial. Verifique a configuração da Groq.",
+          code: "AI_PROVIDER_ERROR",
+        });
+        return;
       }
 
-      const [userMessage] = await tx
-        .insert(messagesTable)
-        .values({
-          conversationId: conversation.id,
-          role: "user",
-          content: messageText,
-        })
-        .returning();
-      const [assistantMessage] = await tx
-        .insert(messagesTable)
-        .values({
-          conversationId: conversation.id,
-          role: "assistant",
-          content: assistantText,
-        })
-        .returning();
+      const answer = data.choices?.[0]?.message?.content?.trim();
 
-      return { conversation, userMessage, assistantMessage };
-    });
+      if (!answer) {
+        res.status(502).json({
+          error: "A inteligência artificial retornou uma resposta vazia.",
+          code: "AI_EMPTY_RESPONSE",
+        });
+        return;
+      }
 
-    res.json(
-      SendChatMessageResponse.parse({
-        conversation: saved.conversation,
-        userMessage: saved.userMessage,
-        assistantMessage: saved.assistantMessage,
-      }),
-    );
+      const now = new Date();
+
+      if (!conversation) {
+        conversation = {
+          id: randomUUID(),
+          title: messageText.slice(0, 80),
+          ownerId,
+          createdAt: now,
+          updatedAt: now,
+        };
+        conversations.push(conversation);
+      } else {
+        conversation.updatedAt = now;
+        if (conversation.title === "Nova conversa") {
+          conversation.title = messageText.slice(0, 80);
+        }
+      }
+
+      const userMessage: Message = {
+        id: randomUUID(),
+        conversationId: conversation.id,
+        role: "user",
+        content: messageText,
+        createdAt: now,
+      };
+
+      const assistantMessage: Message = {
+        id: randomUUID(),
+        conversationId: conversation.id,
+        role: "assistant",
+        content: answer,
+        createdAt: new Date(),
+      };
+
+      messages.push(userMessage, assistantMessage);
+
+      res.json(
+        SendChatMessageResponse.parse({
+          conversation,
+          userMessage,
+          assistantMessage,
+        }),
+      );
+    } catch {
+      res.status(502).json({
+        error: "Falha ao conectar com a inteligência artificial. Tente novamente.",
+        code: "AI_CONNECTION_FAILED",
+      });
+    }
   },
 );
 

@@ -53,3 +53,12 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Replit configuration and possible secrets
+.replit
+.replit

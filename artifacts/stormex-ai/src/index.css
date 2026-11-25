@@ -1465,3 +1465,22 @@
     animation-duration: 1.8s !important;
   }
 }
+
+
+.sidebar-footer-logo {
+  display: block;
+  width: auto;
+  max-width: 110px;
+  height: 28px;
+  object-fit: contain;
+}
+
+
+/* Logo oficial STORMEX */
+.brand-logo {
+  display: block;
+  width: 148px;
+  height: 42px;
+  object-fit: contain;
+  object-position: left center;
+}

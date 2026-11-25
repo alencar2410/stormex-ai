@@ -194,17 +194,11 @@ function Home() {
       )}
       <aside className={`workspace-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="brand-lockup">
-          <div className="brand-symbol" aria-hidden="true">
-            <svg viewBox="0 0 40 40" fill="none">
-              <path d="M8 29.5 20 7l12 22.5h-8.1L20 21l-3.9 8.5H8Z" fill="currentColor" />
-              <path d="M7 33h26" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="20" cy="17" r="2" fill="#052659" />
-            </svg>
-          </div>
-          <div className="brand-wordmark">
-            <span>STORMEX</span>
-            <span className="brand-product">AI</span>
-          </div>
+          <img
+            src="/logo-stormex.svg"
+            alt="STORMEX"
+            className="brand-logo"
+          />
           <button
             type="button"
             className="mobile-close"
@@ -281,7 +275,7 @@ function Home() {
             />
           </div>
           <div className="sidebar-footer">
-            <span className="sidebar-footer-mark">S</span>
+            
             <span>STORMEX AI</span>
             <span className="footer-version">WORKSPACE</span>
           </div>
