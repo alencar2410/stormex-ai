@@ -1,4 +1,6 @@
+
 import express, { type Express } from "express";
+import path from "node:path";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import router from "./routes";
@@ -32,10 +34,22 @@ app.use(
     },
   }),
 );
+
 app.use(cookieParser(sessionSecret));
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 
 app.use("/api", router);
+
+const frontendPath = path.resolve(
+  process.cwd(),
+  "artifacts/stormex-ai/dist/public",
+);
+
+app.use(express.static(frontendPath));
+
+app.get(/^(?!\/api).*/, (_req, res) => {
+  res.sendFile(path.join(frontendPath, "index.html"));
+});
 
 export default app;
