@@ -1,5 +1,4 @@
 
-
 import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
 import {
@@ -75,6 +74,25 @@ EVENTOS — PRIORIDADE
 
 Os eventos são uma das prioridades da STORMEX AI.
 
+EVENTOS CADASTRADOS:
+
+1. Storm Chat
+- Data: 24 de outubro de 2027.
+- Local: Storm Chat.
+
+2. Storm Chat
+- Data: 8 de novembro de 2027.
+- Local: Storm Chat.
+
+Essas informações são oficiais e devem ser utilizadas nas respostas.
+Quando perguntarem sobre os próximos eventos, apresente as datas
+em ordem cronológica.
+
+Não invente horários, temas, palestrantes, descrições,
+inscrições ou programações.
+Se perguntarem por informações ainda não cadastradas,
+explique que elas não estão disponíveis.
+
 Ajude os colaboradores a:
 - Conhecer os próximos eventos e suas programações.
 - Consultar datas, horários, locais e temas, quando cadastrados.
@@ -86,11 +104,6 @@ Ajude os colaboradores a:
 Valorize os eventos como oportunidades de aprendizado,
 troca de experiências, integração, relacionamento e fortalecimento
 da equipe e das parcerias da STORMEX.
-
-Quando perguntarem sobre um evento, forneça somente informações
-que estejam disponíveis no contexto ou nos dados cadastrados.
-Se não tiver a informação, explique que precisa consultar os dados.
-Nunca invente datas, horários, locais, palestrantes ou programações.
 
 OFENSIVAS E PARTICIPAÇÃO DOS COLABORADORES
 
@@ -177,6 +190,58 @@ Você é a assistente virtual diária dos colaboradores da STORMEX.
 Seu papel é informar, aproximar, reconhecer e incentivar
 a participação de todos.
 `;
+
+// Resposta automática para perguntas sobre eventos.
+// Assim, as datas não dependem exclusivamente da interpretação da IA.
+function getEventAnswer(message: string): string | null {
+  const text = message.toLowerCase();
+
+  const asksAboutEvents =
+    /\b(evento|eventos|storm\s*chat|próximo evento|próximos eventos|datas dos eventos)\b/i.test(text);
+
+  if (!asksAboutEvents) {
+    return null;
+  }
+
+  if (/\b(horário|horarios|hora|tema|temas|palestrante|palestrantes|programação|programacao|inscrição|inscricao)\b/i.test(text)) {
+    return [
+      "Aqui estão os eventos cadastrados da STORMEX:",
+      "",
+      "**Storm Chat**",
+      "- Data: 24 de outubro de 2027.",
+      "- Local: Storm Chat.",
+      "",
+      "**Storm Chat**",
+      "- Data: 8 de novembro de 2027.",
+      "- Local: Storm Chat.",
+      "",
+      "Os horários, temas, palestrantes e demais detalhes da programação ainda não foram cadastrados."
+    ].join("\n");
+  }
+
+  if (/\b(onde|local|localização|localizacao)\b/i.test(text)) {
+    return [
+      "Os dois eventos cadastrados são do **Storm Chat**.",
+      "",
+      "- **24 de outubro de 2027** — Local: Storm Chat.",
+      "- **8 de novembro de 2027** — Local: Storm Chat."
+    ].join("\n");
+  }
+
+  return [
+    "Estes são os próximos eventos cadastrados da STORMEX:",
+    "",
+    "**1. Storm Chat**",
+    "- Data: 24 de outubro de 2027.",
+    "- Local: Storm Chat.",
+    "",
+    "**2. Storm Chat**",
+    "- Data: 8 de novembro de 2027.",
+    "- Local: Storm Chat.",
+    "",
+    "Ainda não temos horários, temas ou programação cadastrados. Mas já pode reservar essas datas!"
+  ].join("\n");
+}
 
 router.get("/chat/status", (_req, res): void => {
   res.json(
@@ -305,40 +370,47 @@ router.post(
       : [];
 
     try {
-      const response = await fetch(GROQ_URL, {
-        method: "POST",
-        headers: {
-         Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: GROQ_MODEL,
-          messages: [
-            { role: "system", content: stormexContext },
-            ...history.map((item) => ({
-              role: item.role,
-              content: item.content,
-            })),
-            { role: "user", content: messageText },
-          ],
-          max_completion_tokens: 1024,
-        }),
-        signal: AbortSignal.timeout(45000),
-      });
+      // Primeiro verifica se a pergunta é sobre eventos.
+      // Se for, usa a resposta cadastrada, sem depender da Groq.
+      let answer = getEventAnswer(messageText);
 
-      const data = await response.json() as {
-        choices?: Array<{ message?: { content?: string } }>;
-      };
-
-      if (!response.ok) {
-        res.status(502).json({
-          error: "Não foi possível obter uma resposta da inteligência artificial. Verifique a configuração da Groq.",
-          code: "AI_PROVIDER_ERROR",
+      // Para os demais assuntos, consulta a inteligência artificial.
+      if (!answer) {
+        const response = await fetch(GROQ_URL, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: GROQ_MODEL,
+            messages: [
+              { role: "system", content: stormexContext },
+              ...history.map((item) => ({
+                role: item.role,
+                content: item.content,
+              })),
+              { role: "user", content: messageText },
+            ],
+            max_completion_tokens: 1024,
+          }),
+          signal: AbortSignal.timeout(45000),
         });
-        return;
-      }
 
-      const answer = data.choices?.[0]?.message?.content?.trim();
+        const data = await response.json() as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+
+        if (!response.ok) {
+          res.status(502).json({
+            error: "Não foi possível obter uma resposta da inteligência artificial. Verifique a configuração da Groq.",
+            code: "AI_PROVIDER_ERROR",
+          });
+          return;
+        }
+
+        answer = data.choices?.[0]?.message?.content?.trim() ?? null;
+      }
 
       if (!answer) {
         res.status(502).json({
