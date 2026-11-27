@@ -1,4 +1,3 @@
-
 import {
   useEffect,
   useRef,
@@ -27,9 +26,11 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import {
   Bot,
+  CalendarDays,
   ChevronDown,
   Info,
   LoaderCircle,
+  MapPin,
   Menu,
   MessageSquareText,
   Plus,
@@ -67,6 +68,96 @@ function getApiErrorMessage(error: unknown): string {
   return 'Não foi possível concluir a solicitação. Tente novamente.';
 }
 
+const stormexEvents = [
+  {
+    name: 'Tech Connect',
+    date: '24 de outubro de 2027',
+    shortDate: '24 OUT 2027',
+    location: 'Storm Chat',
+    visual: 'event-visual-connect',
+    tagline: 'Conectando pessoas, ideias e tecnologia.',
+  },
+  {
+    name: 'Innovation Summit',
+    date: '8 de novembro de 2027',
+    shortDate: '08 NOV 2027',
+    location: 'Storm Chat',
+    visual: 'event-visual-innovation',
+    tagline: 'Um encontro para explorar novas possibilidades.',
+  },
+];
+
+function containsUpcomingEvents(content: string): boolean {
+  const normalized = content.toLowerCase();
+  return (
+    normalized.includes('24 de outubro de 2027') &&
+    normalized.includes('8 de novembro de 2027') &&
+    (normalized.includes('eventos') || normalized.includes('storm chat'))
+  );
+}
+
+function EventCards() {
+  return (
+    <section className="stormex-event-cards" aria-label="Próximos eventos da STORMEX">
+      <style>{`
+        .stormex-event-cards { width: 100%; max-width: 760px; margin: 12px 0 4px; }
+        .stormex-events-intro { margin: 0 0 14px; color: var(--foreground, #eaf2ff); font-size: 14px; }
+        .stormex-events-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .stormex-event-card { min-width: 0; overflow: hidden; border: 1px solid rgba(1,164,255,.32); border-radius: 16px; background: #071d3d; box-shadow: 0 12px 32px rgba(0,20,55,.16); }
+        .stormex-event-visual { position: relative; min-height: 205px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 17px; color: #fff; isolation: isolate; background: radial-gradient(circle at 82% 35%, rgba(1,164,255,.62), transparent 30%), linear-gradient(135deg,#052659 0%,#073b79 55%,#01152f 100%); }
+        .stormex-event-visual::before { content: ''; position: absolute; z-index: -1; width: 210px; height: 210px; right: -55px; top: 24px; border: 1px solid rgba(194,232,255,.38); border-radius: 50%; box-shadow: 0 0 0 18px rgba(1,164,255,.07), 0 0 0 38px rgba(1,164,255,.05), inset 0 0 38px rgba(1,164,255,.2); }
+        .stormex-event-visual-innovation { background: radial-gradient(circle at 82% 35%, rgba(1,164,255,.7), transparent 30%), linear-gradient(135deg,#031a3b 0%,#07518e 58%,#03142e 100%); }
+        .stormex-event-visual-innovation::before { width: 175px; height: 175px; border-radius: 28px; transform: rotate(35deg); }
+        .stormex-event-card-brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .stormex-event-card-brand img { display: block; width: 112px; max-height: 34px; object-fit: contain; object-position: left center; }
+        .stormex-event-card-brand span, .stormex-event-overline { color: #8bdcff; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+        .stormex-event-visual-copy { position: relative; z-index: 1; max-width: 88%; }
+        .stormex-event-visual-copy h3 { margin: 7px 0 5px; color: #fff; font-size: clamp(20px, 2.3vw, 27px); line-height: 1.08; font-weight: 750; }
+        .stormex-event-visual-copy p { margin: 0; color: #d4eaff; font-size: 12px; line-height: 1.45; }
+        .stormex-event-orbit { position: absolute; right: 16px; bottom: 17px; width: 8px; height: 8px; border-radius: 50%; background: #01a4ff; box-shadow: 0 0 16px 5px rgba(1,164,255,.6); }
+        .stormex-event-details { padding: 15px 16px 13px; color: #eaf4ff; }
+        .stormex-event-detail { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+        .stormex-event-detail svg { flex: 0 0 auto; margin-top: 2px; color: #39b9ff; }
+        .stormex-event-detail div { display: flex; flex-direction: column; gap: 2px; }
+        .stormex-event-detail span { color: #8fc9ee; font-size: 11px; }
+        .stormex-event-detail strong { color: #fff; font-size: 13px; font-weight: 650; }
+        .stormex-event-footer { padding-top: 10px; border-top: 1px solid rgba(194,232,255,.15); color: #a9c5df; font-size: 10px; line-height: 1.45; }
+        @media (max-width: 620px) { .stormex-events-grid { grid-template-columns: 1fr; } .stormex-event-visual { min-height: 185px; } }
+      `}</style>
+      <p className="stormex-events-intro">Confira os próximos eventos cadastrados da STORMEX:</p>
+      <div className="stormex-events-grid">
+        {stormexEvents.map((event) => (
+          <article className="stormex-event-card" key={event.name}>
+            <div className={`stormex-event-visual ${event.visual}`}>
+              <div className="stormex-event-card-brand">
+                <img src="/logo-stormex.svg" alt="STORMEX" />
+                <span>EVENTO STORMEX</span>
+              </div>
+              <div className="stormex-event-visual-copy">
+                <span className="stormex-event-overline">ENCONTRO CORPORATIVO</span>
+                <h3>{event.name}</h3>
+                <p>{event.tagline}</p>
+              </div>
+              <span className="stormex-event-orbit" aria-hidden="true" />
+            </div>
+            <div className="stormex-event-details">
+              <div className="stormex-event-detail">
+                <CalendarDays size={18} aria-hidden="true" />
+                <div><span>Data</span><strong>{event.date}</strong></div>
+              </div>
+              <div className="stormex-event-detail">
+                <MapPin size={18} aria-hidden="true" />
+                <div><span>Local</span><strong>{event.location}</strong></div>
+              </div>
+              <div className="stormex-event-footer">Informações de horário e programação ainda não disponíveis.</div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function MessageItem({
   role,
   content,
@@ -77,6 +168,7 @@ function MessageItem({
   pending?: boolean;
 }) {
   const isAssistant = role === 'assistant';
+  const showEventCards = isAssistant && containsUpcomingEvents(content);
 
   return (
     <article
@@ -93,7 +185,9 @@ function MessageItem({
         <div className="message-author">
           {isAssistant ? 'STORMEX AI' : 'Você'}
         </div>
-        {isAssistant ? (
+        {showEventCards ? (
+          <EventCards />
+        ) : isAssistant ? (
           <ReactMarkdown>{content}</ReactMarkdown>
         ) : (
           <p>{content}</p>
