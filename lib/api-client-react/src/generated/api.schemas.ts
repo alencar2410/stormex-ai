@@ -14,11 +14,32 @@ export interface ChatStatus {
   model: string;
 }
 
+export type ConversationProfile = typeof ConversationProfile[keyof typeof ConversationProfile];
+
+
+export const ConversationProfile = {
+  internal: 'internal',
+  external: 'external',
+} as const;
+
 export interface Conversation {
   id: string;
   title: string;
+  profile: ConversationProfile;
   createdAt: string;
   updatedAt: string;
+}
+
+export type CreateConversationInputProfile = typeof CreateConversationInputProfile[keyof typeof CreateConversationInputProfile];
+
+
+export const CreateConversationInputProfile = {
+  internal: 'internal',
+  external: 'external',
+} as const;
+
+export interface CreateConversationInput {
+  profile: CreateConversationInputProfile;
 }
 
 export type ChatMessageRole = typeof ChatMessageRole[keyof typeof ChatMessageRole];
@@ -37,6 +58,14 @@ export interface ChatMessage {
   createdAt: string;
 }
 
+export type ChatInputProfile = typeof ChatInputProfile[keyof typeof ChatInputProfile];
+
+
+export const ChatInputProfile = {
+  internal: 'internal',
+  external: 'external',
+} as const;
+
 export interface ChatInput {
   conversationId?: string;
   /**
@@ -44,6 +73,7 @@ export interface ChatInput {
      * @maxLength 4000
      */
   message: string;
+  profile: ChatInputProfile;
 }
 
 export interface ChatResponse {

@@ -5,10 +5,12 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ConversationProfile } from './conversationProfile';
 
 export interface Conversation {
   id: string;
   title: string;
+  profile: ConversationProfile;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -7,10 +7,14 @@
  */
 
 export * from './chatInput';
+export * from './chatInputProfile';
 export * from './chatMessage';
 export * from './chatMessageRole';
 export * from './chatResponse';
 export * from './chatStatus';
 export * from './conversation';
+export * from './conversationProfile';
+export * from './createConversationInput';
+export * from './createConversationInputProfile';
 export * from './errorResponse';
 export * from './healthStatus';

@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ChatInputProfile } from './chatInputProfile';
 
 export interface ChatInput {
   conversationId?: string;
@@ -13,4 +14,5 @@ export interface ChatInput {
      * @maxLength 4000
      */
   message: string;
+  profile: ChatInputProfile;
 }

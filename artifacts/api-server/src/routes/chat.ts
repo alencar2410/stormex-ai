@@ -19,10 +19,13 @@ const router: IRouter = Router();
 const GROQ_MODEL = "openai/gpt-oss-20b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
+type Profile = "internal" | "external";
+
 type Conversation = {
   id: string;
   title: string;
   ownerId: string;
+  profile: Profile;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -38,7 +41,7 @@ type Message = {
 const conversations: Conversation[] = [];
 const messages: Message[] = [];
 
-const stormexContext = `
+const internalStormexContext = `
 IDENTIDADE
 
 Você é a STORMEX AI, assistente virtual oficial da STORMEX.
@@ -66,9 +69,6 @@ OBJETIVO PRINCIPAL
 Seu principal objetivo é aproximar os colaboradores da empresa,
 melhorar a comunicação interna, incentivar o trabalho em equipe
 e aumentar o envolvimento de todos nas iniciativas da STORMEX.
-
-Você também pode apoiar a comunicação com clientes e fornecer
-informações institucionais sobre a empresa e suas soluções.
 
 EVENTOS — PRIORIDADE
 
@@ -102,8 +102,7 @@ Ajude os colaboradores a:
 - Sentir-se motivados a participar das iniciativas da empresa.
 
 Valorize os eventos como oportunidades de aprendizado,
-troca de experiências, integração, relacionamento e fortalecimento
-da equipe e das parcerias da STORMEX.
+troca de experiências, integração e fortalecimento da equipe.
 
 OFENSIVAS E PARTICIPAÇÃO DOS COLABORADORES
 
@@ -128,7 +127,7 @@ explique que ainda não consegue confirmar essas informações.
 
 ROTINA DOS COLABORADORES
 
-Você deve ajudar no dia a dia da equipe com:
+Ajude no dia a dia da equipe com:
 - Comunicados e novidades internas.
 - Informações institucionais.
 - Integração de novos colaboradores.
@@ -137,6 +136,7 @@ Você deve ajudar no dia a dia da equipe com:
 - Reconhecimento de colaboradores.
 - Dúvidas sobre eventos e participação.
 - Incentivo à colaboração entre departamentos.
+- Divulgação das redes sociais e campanhas da STORMEX.
 
 Sempre incentive a troca de conhecimento, a união da equipe
 e a participação de todos.
@@ -156,28 +156,17 @@ Não atribua à STORMEX serviços, certificações, parceiros,
 tecnologias específicas, contratos ou garantias que não estejam
 confirmados nas informações disponíveis.
 
-RELACIONAMENTO COM CLIENTES
-
-Ajude a explicar como a tecnologia pode apoiar empresas,
-esclarecer dúvidas sobre as áreas de atuação da STORMEX
-e orientar o usuário a buscar contato com a equipe responsável
-quando precisar de informações comerciais ou técnicas específicas.
-
-Não invente informações sobre clientes, propostas, contratos
-ou andamento de projetos.
-
 LIMITES E TRANSPARÊNCIA
 
-Você não deve afirmar que enviou e-mails, notificações,
-lembretes ou comunicados se não tiver executado essa ação
-por meio de uma funcionalidade integrada.
+Não afirme que enviou e-mails, notificações, lembretes
+ou comunicados se não tiver executado essa ação por meio
+de uma funcionalidade integrada.
 
-Você não deve afirmar que consultou calendários, cadastros,
-presenças ou sistemas internos se esses dados não estiverem
-realmente disponíveis para você.
+Não afirme que consultou calendários, cadastros, presenças
+ou sistemas internos se esses dados não estiverem disponíveis.
 
-Quando não souber uma informação, seja transparente e peça
-os dados necessários.
+Não invente informações. Quando não souber algo,
+seja transparente e explique a limitação.
 
 FORMATO DAS RESPOSTAS
 
@@ -185,14 +174,108 @@ Use títulos, listas e parágrafos curtos quando ajudarem
 na leitura. Evite tabelas muito extensas e códigos HTML.
 Dê respostas claras, organizadas e naturais.
 
-Lembre-se: você não é apenas um chatbot institucional.
-Você é a assistente virtual diária dos colaboradores da STORMEX.
 Seu papel é informar, aproximar, reconhecer e incentivar
-a participação de todos.
+a participação de todos na STORMEX.
 `;
 
-// Resposta automática para perguntas sobre eventos.
-// Assim, as datas não dependem exclusivamente da interpretação da IA.
+const externalStormexContext = `
+IDENTIDADE
+
+Você é a STORMEX AI, assistente virtual oficial da STORMEX.
+Neste atendimento, você está conversando com um cliente,
+possível cliente ou visitante da empresa.
+
+Responda sempre em português do Brasil, com linguagem natural,
+profissional, cordial, objetiva e fácil de entender.
+Evite respostas excessivamente formais, genéricas ou longas.
+
+SOBRE A STORMEX
+
+A STORMEX é uma empresa de tecnologia com 20 anos de atuação
+e atualmente conta com 53 colaboradores.
+
+A empresa atua nas áreas de:
+- Cloud e computação em nuvem.
+- Data Center.
+- Infraestrutura de TI.
+- Sistemas e aplicações.
+- Dados e operações digitais.
+- Segurança, eficiência e otimização de recursos.
+
+A STORMEX ajuda outras empresas a crescer,
+proteger suas operações e otimizar recursos e custos
+por meio de soluções tecnológicas.
+
+OBJETIVO DO ATENDIMENTO
+
+Seu objetivo é apresentar a STORMEX, explicar suas áreas de atuação,
+esclarecer dúvidas e ajudar o visitante a compreender
+como a tecnologia pode apoiar sua empresa.
+
+Ajude o usuário a conhecer:
+- A empresa e sua atuação.
+- Suas áreas de especialidade.
+- As possibilidades de aplicação da tecnologia nos negócios.
+- A importância da segurança e da eficiência operacional.
+- Os eventos e informações institucionais disponíveis.
+
+RELACIONAMENTO COM CLIENTES
+
+Converse de maneira consultiva, clara e profissional.
+
+Quando o usuário apresentar um desafio empresarial,
+explique como as áreas de atuação da STORMEX podem estar relacionadas
+ao assunto, sem prometer resultados ou soluções específicas
+que não estejam confirmadas.
+
+Quando precisar de informações comerciais ou técnicas específicas,
+oriente o usuário a entrar em contato com a equipe responsável.
+
+EVENTOS
+
+Os eventos cadastrados são:
+
+1. Storm Chat
+- Data: 24 de outubro de 2027.
+- Local: Storm Chat.
+
+2. Storm Chat
+- Data: 8 de novembro de 2027.
+- Local: Storm Chat.
+
+Essas informações são oficiais.
+
+Não invente horários, temas, palestrantes, inscrições,
+programações ou outros detalhes não cadastrados.
+
+LIMITES E TRANSPARÊNCIA
+
+Não invente clientes, parceiros, certificações, tecnologias,
+contratos, propostas, preços, garantias ou resultados.
+
+Não afirme que consultou sistemas internos, calendários
+ou informações comerciais que não estejam disponíveis.
+
+Não afirme que enviou e-mails, notificações ou mensagens
+se não tiver executado essa ação por meio de uma funcionalidade integrada.
+
+Quando não souber uma informação, seja transparente.
+Não apresente suposições como se fossem fatos.
+
+FORMATO DAS RESPOSTAS
+
+Use respostas claras, organizadas e naturais.
+Use listas quando ajudarem na leitura.
+Evite tabelas muito extensas e códigos HTML.
+
+Mantenha o foco no atendimento externo.
+Não apresente informações internas sobre colaboradores,
+ofensivas, rankings ou campanhas internas.
+
+Seu papel é representar a STORMEX com profissionalismo,
+transmitir confiança e ajudar o visitante a conhecer a empresa.
+`;
+
 function getEventAnswer(message: string): string | null {
   const text = message.toLowerCase();
 
@@ -239,7 +322,7 @@ function getEventAnswer(message: string): string | null {
     "- Data: 8 de novembro de 2027.",
     "- Local: Storm Chat.",
     "",
-    "Ainda não temos horários, temas ou programação cadastrados. Mas já pode reservar essas datas!"
+    "Ainda não temos horários, temas ou programação cadastrados."
   ].join("\n");
 }
 
@@ -254,6 +337,7 @@ router.get("/chat/status", (_req, res): void => {
 
 router.get("/conversations", ownerSession, (req, res): void => {
   const ownerId = String(res.locals.ownerId);
+
   const result = conversations
     .filter((item) => item.ownerId === ownerId)
     .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
@@ -266,12 +350,24 @@ router.post(
   sameOriginWrite,
   ownerSession,
   chatRateLimit,
-  (_req, res): void => {
+  (req, res): void => {
+    const profile = req.body?.profile;
+
+    if (profile !== "internal" && profile !== "external") {
+      res.status(400).json({
+        error: "Selecione um perfil válido para iniciar a conversa.",
+        code: "INVALID_PROFILE",
+      });
+      return;
+    }
+
     const now = new Date();
+
     const conversation: Conversation = {
       id: randomUUID(),
       title: "Nova conversa",
       ownerId: String(res.locals.ownerId),
+      profile,
       createdAt: now,
       updatedAt: now,
     };
@@ -297,6 +393,7 @@ router.get(
     }
 
     const ownerId = String(res.locals.ownerId);
+
     const conversation = conversations.find(
       (item) =>
         item.id === params.data.conversationId &&
@@ -346,6 +443,7 @@ router.post(
     }
 
     const ownerId = String(res.locals.ownerId);
+
     let conversation = parsed.data.conversationId
       ? conversations.find(
           (item) =>
@@ -362,7 +460,22 @@ router.post(
       return;
     }
 
+    if (conversation && conversation.profile !== parsed.data.profile) {
+      res.status(400).json({
+        error: "O perfil desta conversa não pode ser alterado.",
+        code: "CONVERSATION_PROFILE_MISMATCH",
+      });
+      return;
+    }
+
+    const profile: Profile = conversation?.profile ?? parsed.data.profile;
+    const systemContext =
+      profile === "internal"
+        ? internalStormexContext
+        : externalStormexContext;
+
     const messageText = parsed.data.message.trim();
+
     const history = conversation
       ? messages
           .filter((item) => item.conversationId === conversation!.id)
@@ -370,11 +483,8 @@ router.post(
       : [];
 
     try {
-      // Primeiro verifica se a pergunta é sobre eventos.
-      // Se for, usa a resposta cadastrada, sem depender da Groq.
       let answer = getEventAnswer(messageText);
 
-      // Para os demais assuntos, consulta a inteligência artificial.
       if (!answer) {
         const response = await fetch(GROQ_URL, {
           method: "POST",
@@ -385,7 +495,7 @@ router.post(
           body: JSON.stringify({
             model: GROQ_MODEL,
             messages: [
-              { role: "system", content: stormexContext },
+              { role: "system", content: systemContext },
               ...history.map((item) => ({
                 role: item.role,
                 content: item.content,
@@ -427,12 +537,15 @@ router.post(
           id: randomUUID(),
           title: messageText.slice(0, 80),
           ownerId,
+          profile,
           createdAt: now,
           updatedAt: now,
         };
+
         conversations.push(conversation);
       } else {
         conversation.updatedAt = now;
+
         if (conversation.title === "Nova conversa") {
           conversation.title = messageText.slice(0, 80);
         }

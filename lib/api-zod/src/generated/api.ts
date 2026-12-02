@@ -32,6 +32,7 @@ export const GetChatStatusResponse = zod.object({
 export const ListConversationsResponseItem = zod.object({
   "id": zod.string().uuid(),
   "title": zod.string(),
+  "profile": zod.enum(['internal', 'external']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -41,9 +42,14 @@ export const ListConversationsResponse = zod.array(ListConversationsResponseItem
 /**
  * @summary Cria uma conversa vazia
  */
+export const CreateConversationBody = zod.object({
+  "profile": zod.enum(['internal', 'external'])
+})
+
 export const CreateConversationResponse = zod.object({
   "id": zod.string().uuid(),
   "title": zod.string(),
+  "profile": zod.enum(['internal', 'external']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -75,13 +81,15 @@ export const sendChatMessageBodyMessageMax = 4000;
 
 export const SendChatMessageBody = zod.object({
   "conversationId": zod.string().uuid().optional(),
-  "message": zod.string().min(1).max(sendChatMessageBodyMessageMax)
+  "message": zod.string().min(1).max(sendChatMessageBodyMessageMax),
+  "profile": zod.enum(['internal', 'external'])
 })
 
 export const SendChatMessageResponse = zod.object({
   "conversation": zod.object({
   "id": zod.string().uuid(),
   "title": zod.string(),
+  "profile": zod.enum(['internal', 'external']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 }),

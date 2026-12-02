@@ -1,3 +1,4 @@
+
 openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
@@ -56,6 +57,12 @@ paths:
       operationId: createConversation
       tags: [chat]
       summary: Cria uma conversa vazia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversationInput"
       responses:
         "201":
           description: Conversa criada
@@ -163,13 +170,23 @@ components:
           format: uuid
         title:
           type: string
+        profile:
+          type: string
+          enum: [internal, external]
         createdAt:
           type: string
           format: date-time
         updatedAt:
           type: string
           format: date-time
-      required: [id, title, createdAt, updatedAt]
+      required: [id, title, profile, createdAt, updatedAt]
+    CreateConversationInput:
+      type: object
+      properties:
+        profile:
+          type: string
+          enum: [internal, external]
+      required: [profile]
     ChatMessage:
       type: object
       properties:
@@ -198,7 +215,10 @@ components:
           type: string
           minLength: 1
           maxLength: 4000
-      required: [message]
+        profile:
+          type: string
+          enum: [internal, external]
+      required: [message, profile]
     ChatResponse:
       type: object
       properties:
@@ -217,4 +237,3 @@ components:
         code:
           type: string
       required: [error, code]
-

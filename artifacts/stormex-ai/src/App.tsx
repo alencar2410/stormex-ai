@@ -1,6 +1,5 @@
 
 import {
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -38,6 +37,8 @@ import {
   ShieldCheck,
   Sparkles,
   X,
+  Users,
+  BriefcaseBusiness,
 } from 'lucide-react';
 import {
   Route,
@@ -48,9 +49,12 @@ import {
 
 const queryClient = new QueryClient();
 
+type Profile = 'internal' | 'external';
+
 function getApiErrorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'data' in error) {
     const data = (error as { data?: unknown }).data;
+
     if (
       data &&
       typeof data === 'object' &&
@@ -114,6 +118,7 @@ function Home() {
   const sendMessage = useSendChatMessage();
 
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
   const [draft, setDraft] = useState('');
   const [notice, setNotice] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -123,6 +128,9 @@ function Home() {
 
   const conversations = conversationsQuery.data ?? [];
   const activeConversation = conversations.find((item) => item.id === activeId);
+
+  const currentProfile =
+    activeConversation?.profile ?? selectedProfile;
 
   const messagesQuery = useGetConversationMessages(activeId ?? '', {
     query: {
@@ -135,8 +143,6 @@ function Home() {
   const isSending = sendMessage.isPending;
   const isAiConfigured = statusQuery.data?.configured ?? false;
 
-  // Mantém a conversa posicionada na mensagem mais recente.
-  // A rolagem acontece dentro do painel, sem mover o campo de envio.
   useLayoutEffect(() => {
     const conversation = conversationViewRef.current;
 
@@ -152,15 +158,29 @@ function Home() {
     return () => cancelAnimationFrame(frame);
   }, [messages, pendingMessage, activeId]);
 
-  async function startConversation() {
+  function startConversation() {
     setNotice('');
     setDraft('');
     setActiveId(null);
+    setSelectedProfile(null);
+    setPendingMessage(null);
     setSidebarOpen(false);
+  }
+
+  async function chooseProfile(profile: Profile) {
+    if (createConversation.isPending) return;
+
+    setNotice('');
 
     try {
-      const conversation = await createConversation.mutateAsync();
+      const conversation = await createConversation.mutateAsync({
+        data: { profile },
+      });
+
+      setSelectedProfile(profile);
       setActiveId(conversation.id);
+      setDraft('');
+      setSidebarOpen(false);
 
       await queryClient.invalidateQueries({
         queryKey: getListConversationsQueryKey(),
@@ -171,7 +191,10 @@ function Home() {
   }
 
   function selectConversation(id: string) {
+    const conversation = conversations.find((item) => item.id === id);
+
     setActiveId(id);
+    setSelectedProfile(conversation?.profile ?? null);
     setDraft('');
     setNotice('');
     setSidebarOpen(false);
@@ -184,6 +207,11 @@ function Home() {
 
     if (!message || isSending) return;
 
+    if (!currentProfile) {
+      setNotice('Escolha primeiro se você é colaborador ou cliente/visitante.');
+      return;
+    }
+
     setNotice('');
     setPendingMessage(message);
 
@@ -191,11 +219,13 @@ function Home() {
       const result = await sendMessage.mutateAsync({
         data: {
           message,
+          profile: currentProfile,
           ...(activeId ? { conversationId: activeId } : {}),
         },
       });
 
       setActiveId(result.conversation.id);
+      setSelectedProfile(result.conversation.profile);
       setDraft('');
 
       queryClient.setQueryData<NonNullable<typeof messagesQuery.data>>(
@@ -251,7 +281,7 @@ function Home() {
         <button
           type="button"
           className="new-conversation"
-          onClick={() => void startConversation()}
+          onClick={startConversation}
           disabled={createConversation.isPending}
           data-testid="button-new-conversation"
         >
@@ -401,13 +431,29 @@ function Home() {
                   <div className="conversation-orbit">
                     <MessageSquareText size={22} />
                   </div>
-                  <span className="eyebrow">CONVERSA EM BRANCO</span>
-                  <h1>Um espaço para começar.</h1>
-                  <p>
-                    {isAiConfigured
-                      ? 'Envie uma mensagem para iniciar uma conversa com a STORMEX AI.'
-                      : 'Adicione GROQ_API_KEY em Secrets para ativar respostas reais.'}
-                  </p>
+
+                  {currentProfile === 'internal' ? (
+                    <>
+                      <span className="eyebrow">ESPAÇO DO COLABORADOR</span>
+                      <h1>Que bom ter você por aqui! 💙</h1>
+                      <p>
+                        Sou a STORMEX AI e estou aqui para ajudar no seu dia a dia
+                        na STORMEX. Podemos conversar sobre eventos, Furacãozinho,
+                        ofensivas, campanhas, reconhecimento e muito mais.
+                        Como posso ajudar você hoje?
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <span className="eyebrow">ESPAÇO DO CLIENTE E VISITANTE</span>
+                      <h1>Seja muito bem-vindo à STORMEX!</h1>
+                      <p>
+                        Sou a STORMEX AI e posso apresentar nossa empresa,
+                        nossas soluções e nossas áreas de atuação em tecnologia.
+                        O que gostaria de conhecer?
+                      </p>
+                    </>
+                  )}
                 </div>
               ) : (
                 <div
@@ -476,7 +522,50 @@ function Home() {
                   <br />
                   <span>pensar juntos?</span>
                 </h1>
-                <p>Seu espaço de trabalho com STORMEX AI começa aqui.</p>
+                <p>Antes de começar, conte para a STORMEX AI quem está por aqui.</p>
+              </div>
+
+              <div className="profile-selection">
+                <button
+                  type="button"
+                  className="profile-choice-card"
+                  onClick={() => void chooseProfile('internal')}
+                  disabled={createConversation.isPending}
+                  data-testid="button-profile-internal"
+                >
+                  <span className="profile-choice-icon">
+                    <Users size={23} />
+                  </span>
+                  <span className="profile-choice-text">
+                    <strong>Sou colaborador</strong>
+                    <span>Eventos, campanhas, ofensivas e iniciativas internas.</span>
+                  </span>
+                  <span className="profile-choice-arrow">→</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="profile-choice-card"
+                  onClick={() => void chooseProfile('external')}
+                  disabled={createConversation.isPending}
+                  data-testid="button-profile-external"
+                >
+                  <span className="profile-choice-icon">
+                    <BriefcaseBusiness size={23} />
+                  </span>
+                  <span className="profile-choice-text">
+                    <strong>Sou cliente ou visitante</strong>
+                    <span>Conheça a STORMEX, nossas soluções e áreas de atuação.</span>
+                  </span>
+                  <span className="profile-choice-arrow">→</span>
+                </button>
+
+                {createConversation.isPending && (
+                  <div className="profile-loading" role="status">
+                    <LoaderCircle size={16} className="spin" />
+                    Preparando sua conversa...
+                  </div>
+                )}
               </div>
 
               <div className="welcome-rule">
@@ -554,7 +643,7 @@ function Home() {
               <button
                 type="submit"
                 className="send-button"
-                disabled={!draft.trim() || isSending}
+                disabled={!draft.trim() || isSending || !currentProfile}
                 aria-label="Enviar mensagem"
                 data-testid="button-send-message"
               >
