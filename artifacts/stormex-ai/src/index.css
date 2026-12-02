@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -262,7 +261,9 @@
   }
 }
 
-/* Identidade visual STORMEX */
+/* =========================================
+   IDENTIDADE VISUAL STORMEX
+========================================= */
 
 .stormex-shell {
   --navy: #052659;
@@ -271,15 +272,32 @@
   --blue: #01a4ff;
   --ice: #c2e8ff;
   --muted-blue: #8eafd1;
+  position: relative;
   display: flex;
   width: 100%;
   height: 100dvh;
   min-height: 0;
+  overflow: hidden;
   color: var(--ice);
   background:
-    radial-gradient(ellipse at 70% 48%, rgba(9, 62, 123, 0.24), transparent 38%),
-    var(--navy);
-  overflow: hidden;
+    radial-gradient(ellipse at 72% 42%, rgba(1, 112, 205, 0.16), transparent 38%),
+    radial-gradient(ellipse at 38% 100%, rgba(1, 164, 255, 0.07), transparent 42%),
+    #052659;
+  isolation: isolate;
+}
+
+.stormex-shell::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  opacity: 0.18;
+  background-image:
+    linear-gradient(rgba(194, 232, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(194, 232, 255, 0.025) 1px, transparent 1px);
+  background-size: 58px 58px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
 }
 
 .workspace-sidebar {
@@ -293,8 +311,9 @@
   padding: 26px 17px 18px;
   border-right: 1px solid rgba(194, 232, 255, 0.11);
   background:
-    linear-gradient(180deg, rgba(9, 47, 98, 0.42), rgba(4, 31, 74, 0.32)),
+    linear-gradient(180deg, rgba(9, 47, 98, 0.55), rgba(4, 31, 74, 0.92)),
     #041f4a;
+  box-shadow: 12px 0 40px rgba(0, 12, 37, 0.12);
 }
 
 .brand-lockup {
@@ -341,6 +360,7 @@
   height: 42px;
   object-fit: contain;
   object-position: left center;
+  filter: drop-shadow(0 0 12px rgba(1, 164, 255, 0.12));
 }
 
 .mobile-close {
@@ -358,12 +378,13 @@
   color: #eaf8ff;
   border: 1px solid rgba(1, 164, 255, 0.58);
   border-radius: 9px;
-  background: linear-gradient(110deg, rgba(1, 164, 255, 0.19), rgba(1, 164, 255, 0.07));
+  background: linear-gradient(110deg, rgba(1, 164, 255, 0.2), rgba(1, 164, 255, 0.06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 5px 18px rgba(0, 12, 37, 0.12);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+  transition: background 200ms ease, border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
 }
 
 .new-conversation svg {
@@ -371,9 +392,10 @@
 }
 
 .new-conversation:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   border-color: var(--blue);
-  background: rgba(1, 164, 255, 0.22);
+  background: rgba(1, 164, 255, 0.24);
+  box-shadow: 0 8px 24px rgba(1, 164, 255, 0.12);
 }
 
 .shortcut {
@@ -449,7 +471,7 @@
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .conversation-item svg {
@@ -466,8 +488,12 @@
 .conversation-item:hover,
 .conversation-active {
   color: #e3f5ff;
-  border-color: rgba(194, 232, 255, 0.08);
+  border-color: rgba(194, 232, 255, 0.1);
   background: rgba(194, 232, 255, 0.07);
+}
+
+.conversation-item:hover {
+  transform: translateX(2px);
 }
 
 .conversation-active svg {
@@ -487,6 +513,12 @@
   border: 1px solid rgba(194, 232, 255, 0.1);
   border-radius: 9px;
   background: rgba(194, 232, 255, 0.035);
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.integration-card:hover {
+  border-color: rgba(1, 164, 255, 0.28);
+  background: rgba(1, 164, 255, 0.055);
 }
 
 .integration-icon {
@@ -593,7 +625,8 @@
   height: 72px;
   padding: 0 34px;
   border-bottom: 1px solid rgba(194, 232, 255, 0.1);
-  background: rgba(4, 31, 74, 0.2);
+  background: rgba(4, 31, 74, 0.3);
+  backdrop-filter: blur(16px);
 }
 
 .topbar-left,
@@ -683,8 +716,9 @@
   background: transparent;
   cursor: pointer;
 }
-
-/* Área principal da conversa */
+/* =========================================
+   ÁREA PRINCIPAL DA CONVERSA
+========================================= */
 
 .chat-stage {
   position: relative;
@@ -714,7 +748,7 @@
 .welcome-content {
   position: relative;
   display: flex;
-  width: min(100% - 48px, 504px);
+  width: min(100% - 48px, 680px);
   flex-direction: column;
   align-items: center;
   margin: auto;
@@ -744,7 +778,10 @@
   background:
     linear-gradient(145deg, rgba(1, 164, 255, 0.22), rgba(1, 164, 255, 0.07)),
     #082e65;
-  box-shadow: 0 0 0 7px rgba(1, 164, 255, 0.04), 0 14px 42px rgba(0, 12, 37, 0.3);
+  box-shadow:
+    0 0 0 7px rgba(1, 164, 255, 0.04),
+    0 14px 42px rgba(0, 12, 37, 0.3),
+    0 0 30px rgba(1, 164, 255, 0.13);
 }
 
 .emblem-orbit {
@@ -901,6 +938,7 @@
   border: 1px solid rgba(1, 164, 255, 0.35);
   border-radius: 18px;
   background: rgba(1, 164, 255, 0.1);
+  box-shadow: 0 0 25px rgba(1, 164, 255, 0.08);
 }
 
 .conversation-start-state h1 {
@@ -919,7 +957,7 @@
   line-height: 1.8;
 }
 
-/* Rolagem interna do histórico de mensagens */
+/* Histórico de mensagens */
 
 .conversation-view {
   display: flex;
@@ -1008,6 +1046,7 @@
   border: 1px solid rgba(1, 164, 255, 0.18);
   border-radius: 12px 3px 12px 12px;
   background: rgba(1, 164, 255, 0.1);
+  box-shadow: 0 7px 20px rgba(0, 12, 37, 0.1);
 }
 
 .message-author {
@@ -1079,12 +1118,15 @@
   border-radius: 12px;
   background: linear-gradient(145deg, rgba(10, 52, 105, 0.88), rgba(6, 39, 84, 0.94));
   box-shadow: 0 12px 36px rgba(0, 15, 41, 0.22);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .composer-form:focus-within {
   border-color: rgba(1, 164, 255, 0.62);
-  box-shadow: 0 12px 36px rgba(0, 15, 41, 0.22), 0 0 0 3px rgba(1, 164, 255, 0.06);
+  box-shadow:
+    0 12px 36px rgba(0, 15, 41, 0.22),
+    0 0 0 3px rgba(1, 164, 255, 0.06),
+    0 0 24px rgba(1, 164, 255, 0.07);
 }
 
 .composer-form textarea {
@@ -1139,21 +1181,24 @@
   border: 1px solid #22b2ff;
   border-radius: 7px;
   background: #01a4ff;
+  box-shadow: 0 4px 14px rgba(1, 164, 255, 0.17);
   font-size: 10px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 160ms ease, background 160ms ease, opacity 160ms ease;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
 .send-button:hover:not(:disabled) {
   transform: translateY(-1px);
   background: #39b8ff;
+  box-shadow: 0 7px 20px rgba(1, 164, 255, 0.25);
 }
 
 .send-button:disabled {
   color: #779bbb;
   border-color: rgba(194, 232, 255, 0.14);
   background: rgba(194, 232, 255, 0.08);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -1279,209 +1324,9 @@
   }
 }
 
-/* Responsividade */
-
-@media (max-width: 760px) {
-  .stormex-shell {
-    height: 100dvh;
-    min-height: 0;
-  }
-
-  .workspace-sidebar {
-    position: fixed;
-    z-index: 5;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: min(286px, calc(100vw - 48px));
-    height: 100dvh;
-    min-height: 0;
-    transform: translateX(-101%);
-    transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
-    box-shadow: 18px 0 52px rgba(0, 12, 37, 0.3);
-  }
-
-  .workspace-sidebar.sidebar-open {
-    transform: translateX(0);
-  }
-
-  .mobile-scrim {
-    position: fixed;
-    z-index: 4;
-    inset: 0;
-    display: block;
-    border: 0;
-    background: rgba(0, 12, 35, 0.64);
-    animation: scrim-enter 180ms ease both;
-  }
-
-  .mobile-close {
-    display: grid;
-    width: 31px;
-    height: 31px;
-    margin-left: auto;
-    place-items: center;
-    color: #9dbbd6;
-    border: 1px solid rgba(194, 232, 255, 0.13);
-    border-radius: 7px;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .main-workspace {
-    width: 100%;
-    height: 100dvh;
-    min-height: 0;
-  }
-
-  .topbar {
-    flex-basis: 62px;
-    height: 62px;
-    padding: 0 18px;
-    gap: 12px;
-  }
-
-  .topbar-left {
-    min-width: 0;
-    gap: 11px;
-  }
-
-  .mobile-menu {
-    display: flex;
-    flex: 0 0 36px;
-  }
-
-  .topbar-context {
-    min-width: 0;
-    gap: 8px;
-  }
-
-  .context-current {
-    max-width: 130px;
-  }
-
-  .topbar-right {
-    gap: 11px;
-  }
-
-  .connection-state {
-    font-size: 9px;
-  }
-
-  .chat-stage {
-    min-height: 0;
-  }
-
-  .message-list {
-    width: calc(100% - 36px);
-    padding: 24px 0;
-    gap: 20px;
-  }
-
-  .message-body {
-    max-width: 88%;
-  }
-
-  .welcome-content {
-    width: min(100% - 40px, 460px);
-    padding-top: 9px;
-    padding-bottom: 24px;
-  }
-
-  .welcome-emblem {
-    margin-bottom: 27px;
-  }
-
-  .welcome-copy h1 {
-    font-size: clamp(29px, 8vw, 39px);
-  }
-
-  .welcome-copy p {
-    font-size: 11px;
-  }
-
-  .composer-dock {
-    width: calc(100% - 32px);
-    padding-bottom: max(14px, env(safe-area-inset-bottom));
-  }
-
-  .composer-form {
-    padding: 12px 11px 10px 13px;
-  }
-}
-
-@media (max-width: 420px) {
-  .topbar {
-    padding: 0 12px;
-  }
-
-  .context-divider {
-    display: none;
-  }
-
-  .context-current {
-    max-width: 122px;
-    font-size: 10px;
-  }
-
-  .topbar-right {
-    gap: 8px;
-  }
-
-  .connection-state {
-    gap: 6px;
-    font-size: 8px;
-  }
-
-  .topbar-divider {
-    height: 16px;
-  }
-
-  .user-mark {
-    width: 26px;
-    height: 26px;
-  }
-
-  .welcome-emblem {
-    transform: scale(0.92);
-    margin-bottom: 21px;
-  }
-
-  .eyebrow {
-    font-size: 8px;
-  }
-
-  .composer-hint {
-    font-size: 8px;
-  }
-
-  .send-button {
-    min-width: 73px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .spin {
-    animation-duration: 1.8s !important;
-  }
-}
-
 /* =========================================
-   SELEÇÃO DE PERFIL — STORMEX AI
+   SELEÇÃO DE PERFIL
 ========================================= */
-
-.welcome-content {
-  width: min(calc(100% - 48px), 680px);
-}
 
 .profile-selection {
   display: grid;
@@ -1504,16 +1349,8 @@
   border: 1px solid rgba(194, 232, 255, 0.16);
   border-radius: 14px;
   background:
-    radial-gradient(
-      circle at 10% 0%,
-      rgba(1, 164, 255, 0.15),
-      transparent 58%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(10, 57, 112, 0.94),
-      rgba(4, 31, 74, 0.96)
-    );
+    radial-gradient(circle at 10% 0%, rgba(1, 164, 255, 0.15), transparent 58%),
+    linear-gradient(145deg, rgba(10, 57, 112, 0.94), rgba(4, 31, 74, 0.96));
   box-shadow:
     0 12px 30px rgba(0, 12, 37, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.045);
@@ -1538,11 +1375,7 @@
   inset: 0;
   content: '';
   opacity: 0;
-  background: linear-gradient(
-    115deg,
-    rgba(1, 164, 255, 0.13),
-    transparent 65%
-  );
+  background: linear-gradient(115deg, rgba(1, 164, 255, 0.13), transparent 65%);
   transition: opacity 240ms ease;
 }
 
@@ -1595,19 +1428,11 @@
   color: #8cdaff;
   border: 1px solid rgba(1, 164, 255, 0.38);
   border-radius: 13px;
-  background: linear-gradient(
-    145deg,
-    rgba(1, 164, 255, 0.2),
-    rgba(1, 164, 255, 0.055)
-  );
+  background: linear-gradient(145deg, rgba(1, 164, 255, 0.2), rgba(1, 164, 255, 0.055));
   box-shadow:
     0 0 22px rgba(1, 164, 255, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition:
-    transform 240ms ease,
-    color 240ms ease,
-    box-shadow 240ms ease,
-    border-color 240ms ease;
+  transition: transform 240ms ease, color 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
 }
 
 .profile-choice-icon svg {
@@ -1657,10 +1482,7 @@
   border-radius: 50%;
   background: rgba(1, 164, 255, 0.07);
   font-size: 15px;
-  transition:
-    transform 220ms ease,
-    color 220ms ease,
-    background 220ms ease;
+  transition: transform 220ms ease, color 220ms ease, background 220ms ease;
 }
 
 .profile-choice-card:hover:not(:disabled) .profile-choice-arrow {
@@ -1692,92 +1514,15 @@
   }
 }
 
-/* Ajustes para telas menores */
-
-@media (max-width: 760px) {
-  .welcome-content {
-    width: min(calc(100% - 40px), 560px);
-  }
-
-  .profile-selection {
-    gap: 11px;
-    margin-top: 25px;
-  }
-
-  .profile-choice-card {
-    min-height: 132px;
-    padding: 17px 13px;
-    gap: 10px;
-  }
-
-  .profile-choice-icon {
-    flex-basis: 42px;
-    width: 42px;
-    height: 42px;
-  }
-
-  .profile-choice-text strong {
-    font-size: 11px;
-  }
-
-  .profile-choice-text > span {
-    font-size: 8px;
-  }
-}
-
-@media (max-width: 540px) {
-  .profile-selection {
-    grid-template-columns: 1fr;
-    max-width: 390px;
-    margin-top: 23px;
-    gap: 12px;
-  }
-
-  .profile-choice-card {
-    min-height: 96px;
-    padding: 17px;
-    gap: 14px;
-  }
-
-  .profile-choice-icon {
-    flex-basis: 46px;
-    width: 46px;
-    height: 46px;
-  }
-
-  .profile-choice-text {
-    gap: 5px;
-  }
-
-  .profile-choice-text strong {
-    font-size: 12px;
-  }
-
-  .profile-choice-text > span {
-    font-size: 9px;
-  }
-
-  .profile-choice-arrow {
-    flex-basis: 27px;
-    width: 27px;
-    height: 27px;
-  }
-
-  .welcome-rule {
-    margin-top: 26px;
-  }
-}
-
 /* =========================================
-   PAINEL INTERNO — EVENTOS E OFENSIVAS
-   STORMEX AI
+   PAINEL INTERNO — EVENTOS E OFENSIVA
 ========================================= */
 
 .internal-dashboard {
   position: relative;
   z-index: 1;
   display: flex;
-  width: min(calc(100% - 64px), 850px);
+  width: min(calc(100% - 48px), 850px);
   flex: 0 0 auto;
   flex-direction: column;
   margin: 0 auto;
@@ -1853,23 +1598,12 @@
   border: 1px solid rgba(194, 232, 255, 0.14);
   border-radius: 13px;
   background:
-    radial-gradient(
-      circle at 100% 0%,
-      rgba(1, 164, 255, 0.12),
-      transparent 52%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(10, 54, 108, 0.88),
-      rgba(5, 35, 78, 0.96)
-    );
+    radial-gradient(circle at 100% 0%, rgba(1, 164, 255, 0.12), transparent 52%),
+    linear-gradient(145deg, rgba(10, 54, 108, 0.88), rgba(5, 35, 78, 0.96));
   box-shadow:
     0 10px 28px rgba(0, 12, 37, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.035);
-  transition:
-    transform 220ms ease,
-    border-color 220ms ease,
-    box-shadow 220ms ease;
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
 }
 
 .internal-info-card:hover {
@@ -1912,22 +1646,14 @@
   color: #56bdff;
 }
 
-/* Card do Furacãozinho */
+/* Furacãozinho */
 
 .offensive-card {
   padding: 23px;
   border-color: rgba(1, 164, 255, 0.24);
   background:
-    radial-gradient(
-      ellipse at 0% 0%,
-      rgba(1, 164, 255, 0.15),
-      transparent 48%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(8, 49, 101, 0.97),
-      rgba(4, 31, 74, 0.98)
-    );
+    radial-gradient(ellipse at 0% 0%, rgba(1, 164, 255, 0.15), transparent 48%),
+    linear-gradient(145deg, rgba(8, 49, 101, 0.97), rgba(4, 31, 74, 0.98));
 }
 
 .offensive-card-top {
@@ -2033,10 +1759,420 @@
   font-size: 9px;
   line-height: 1.8;
 }
+/* =========================================
+   ACABAMENTO PREMIUM — STORMEX AI
+========================================= */
 
-/* Responsividade do painel interno */
+/* Brilho e profundidade dos elementos */
+
+.workspace-sidebar,
+.topbar,
+.composer-form,
+.internal-info-card,
+.profile-choice-card {
+  backdrop-filter: blur(14px);
+}
+
+.brand-logo {
+  transition: filter 250ms ease, transform 250ms ease;
+}
+
+.brand-logo:hover {
+  transform: scale(1.025);
+  filter: drop-shadow(0 0 15px rgba(1, 164, 255, 0.25));
+}
+
+.topbar {
+  box-shadow: 0 5px 25px rgba(0, 12, 37, 0.08);
+}
+
+.message-avatar-ai {
+  box-shadow: 0 0 18px rgba(1, 164, 255, 0.09);
+}
+
+.message-row-user .message-body {
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.message-row-user .message-body:hover {
+  border-color: rgba(1, 164, 255, 0.32);
+  background: rgba(1, 164, 255, 0.14);
+}
+
+/* Cards com iluminação ao passar o mouse */
+
+.internal-info-card::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 15%,
+    rgba(194, 232, 255, 0.055) 48%,
+    transparent 78%
+  );
+  transform: translateX(-35%);
+  transition: opacity 300ms ease, transform 600ms ease;
+}
+
+.internal-info-card:hover::before {
+  opacity: 1;
+  transform: translateX(35%);
+}
+
+.event-card {
+  isolation: isolate;
+}
+
+.event-card::after {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  width: 38px;
+  height: 2px;
+  content: '';
+  border-radius: 0 0 4px 4px;
+  background: #01a4ff;
+  box-shadow: 0 0 13px rgba(1, 164, 255, 0.55);
+  transition: width 250ms ease;
+}
+
+.event-card:hover::after {
+  width: 76px;
+}
+
+/* Detalhes dos eventos */
+
+.event-card h3 {
+  position: relative;
+  z-index: 1;
+  line-height: 1.4;
+}
+
+.event-card .internal-card-detail {
+  position: relative;
+  z-index: 1;
+}
+
+.event-card .internal-card-detail svg {
+  filter: drop-shadow(0 0 5px rgba(1, 164, 255, 0.3));
+}
+
+/* Furacãozinho — estado inicial */
+
+.offensive-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.offensive-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(1, 164, 255, 0.12), transparent 35%),
+    radial-gradient(circle at 92% 100%, rgba(1, 164, 255, 0.07), transparent 38%);
+}
+
+.offensive-icon {
+  position: relative;
+  transition:
+    color 300ms ease,
+    background 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    transform 300ms ease;
+}
+
+.offensive-icon svg {
+  transition: filter 300ms ease, transform 300ms ease;
+}
+
+/* Ícone cinza enquanto a ofensiva não está ativada */
+
+.offensive-icon:not(.offensive-active):not(.active) {
+  color: #8294a8;
+  border-color: rgba(160, 180, 200, 0.24);
+  background: rgba(130, 148, 168, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+.offensive-icon:not(.offensive-active):not(.active) svg {
+  filter: grayscale(1);
+}
+
+/* Estado ativado: brilho azul e movimento */
+
+.offensive-icon.offensive-active,
+.offensive-icon.active,
+.offensive-card.is-active .offensive-icon,
+.offensive-card[data-active='true'] .offensive-icon {
+  color: #c2e8ff;
+  border-color: rgba(1, 164, 255, 0.85);
+  background: linear-gradient(145deg, rgba(1, 164, 255, 0.32), rgba(1, 164, 255, 0.1));
+  box-shadow:
+    0 0 12px rgba(1, 164, 255, 0.28),
+    0 0 28px rgba(1, 164, 255, 0.18),
+    inset 0 0 16px rgba(1, 164, 255, 0.12);
+}
+
+.offensive-icon.offensive-active svg,
+.offensive-icon.active svg,
+.offensive-card.is-active .offensive-icon svg,
+.offensive-card[data-active='true'] .offensive-icon svg {
+  filter: drop-shadow(0 0 7px rgba(1, 164, 255, 0.9));
+  animation: tornado-activated 1.8s ease-in-out infinite;
+}
+
+@keyframes tornado-activated {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: rotate(130deg) scale(1.08);
+  }
+  70% {
+    transform: rotate(270deg) scale(1.08);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* Botão de ativação da ofensiva */
+
+.offensive-card button {
+  transition:
+    transform 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.offensive-card button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(1, 164, 255, 0.75);
+  box-shadow: 0 7px 22px rgba(1, 164, 255, 0.16);
+}
+
+.offensive-card button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.offensive-card button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* Mensagem de sucesso da ofensiva */
+
+.offensive-success,
+.offensive-activated-message,
+.offensive-card .success-message {
+  animation: success-appear 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes success-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Efeito sutil no painel */
+
+.internal-dashboard {
+  animation: dashboard-enter 550ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes dashboard-enter {
+  from {
+    opacity: 0;
+    transform: translateY(13px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Rolagem */
+
+.conversation-list,
+.conversation-view {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(1, 164, 255, 0.35) transparent;
+}
+
+.conversation-list::-webkit-scrollbar,
+.conversation-view::-webkit-scrollbar {
+  width: 5px;
+}
+
+.conversation-list::-webkit-scrollbar-thumb,
+.conversation-view::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: rgba(1, 164, 255, 0.32);
+}
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
 
 @media (max-width: 760px) {
+  .stormex-shell {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .workspace-sidebar {
+    position: fixed;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(286px, calc(100vw - 48px));
+    height: 100dvh;
+    min-height: 0;
+    transform: translateX(-101%);
+    transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    box-shadow: 18px 0 52px rgba(0, 12, 37, 0.3);
+  }
+
+  .workspace-sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .mobile-scrim {
+    position: fixed;
+    z-index: 4;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgba(0, 12, 35, 0.64);
+    animation: scrim-enter 180ms ease both;
+  }
+
+  .mobile-close {
+    display: grid;
+    width: 31px;
+    height: 31px;
+    margin-left: auto;
+    place-items: center;
+    color: #9dbbd6;
+    border: 1px solid rgba(194, 232, 255, 0.13);
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .main-workspace {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .topbar {
+    flex-basis: 62px;
+    height: 62px;
+    padding: 0 18px;
+    gap: 12px;
+  }
+
+  .topbar-left {
+    min-width: 0;
+    gap: 11px;
+  }
+
+  .mobile-menu {
+    display: flex;
+    flex: 0 0 36px;
+  }
+
+  .topbar-context {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .context-current {
+    max-width: 130px;
+  }
+
+  .topbar-right {
+    gap: 11px;
+  }
+
+  .connection-state {
+    font-size: 9px;
+  }
+
+  .chat-stage {
+    min-height: 0;
+  }
+
+  .message-list {
+    width: calc(100% - 36px);
+    padding: 24px 0;
+    gap: 20px;
+  }
+
+  .message-body {
+    max-width: 88%;
+  }
+
+  .welcome-content {
+    width: min(100% - 40px, 560px);
+    padding-top: 9px;
+    padding-bottom: 24px;
+  }
+
+  .welcome-emblem {
+    margin-bottom: 27px;
+  }
+
+  .welcome-copy h1 {
+    font-size: clamp(29px, 8vw, 39px);
+  }
+
+  .welcome-copy p {
+    font-size: 11px;
+  }
+
+  .profile-selection {
+    gap: 11px;
+    margin-top: 25px;
+  }
+
+  .profile-choice-card {
+    min-height: 132px;
+    padding: 17px 13px;
+    gap: 10px;
+  }
+
+  .profile-choice-icon {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .profile-choice-text strong {
+    font-size: 11px;
+  }
+
+  .profile-choice-text > span {
+    font-size: 8px;
+  }
+
   .internal-dashboard {
     width: calc(100% - 36px);
     padding: 27px 0 32px;
@@ -2067,9 +2203,59 @@
   .offensive-rule {
     align-items: center;
   }
+
+  .composer-dock {
+    width: calc(100% - 32px);
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .composer-form {
+    padding: 12px 11px 10px 13px;
+  }
 }
 
 @media (max-width: 540px) {
+  .profile-selection {
+    grid-template-columns: 1fr;
+    max-width: 390px;
+    margin-top: 23px;
+    gap: 12px;
+  }
+
+  .profile-choice-card {
+    min-height: 96px;
+    padding: 17px;
+    gap: 14px;
+  }
+
+  .profile-choice-icon {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .profile-choice-text {
+    gap: 5px;
+  }
+
+  .profile-choice-text strong {
+    font-size: 12px;
+  }
+
+  .profile-choice-text > span {
+    font-size: 9px;
+  }
+
+  .profile-choice-arrow {
+    flex-basis: 27px;
+    width: 27px;
+    height: 27px;
+  }
+
+  .welcome-rule {
+    margin-top: 26px;
+  }
+
   .internal-dashboard {
     width: calc(100% - 28px);
     padding-top: 23px;
@@ -2082,6 +2268,7 @@
   }
 
   .event-card {
+    min-height: unset;
     padding: 18px;
   }
 
@@ -2114,278 +2301,142 @@
   .internal-dashboard-footer {
     padding: 0 8px;
   }
-}
 
-/* ========================================
-   PAINEL INTERNO — EVENTOS E FURACÃOZINHO
-======================================== */
-
-.internal-dashboard {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  width: min(calc(100% - 48px), 820px);
-  margin: 0 auto;
-  padding: 30px 0 38px;
-  animation: welcome-enter 400ms ease both;
-}
-
-.internal-welcome {
-  width: 100%;
-  max-width: 580px;
-  margin: 0 auto;
-  padding: 8px 20px 10px;
-}
-
-.internal-welcome h1 {
-  margin: 10px 0 8px;
-}
-
-.internal-welcome p {
-  max-width: 500px;
-}
-
-/* Seções */
-
-.internal-section {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.internal-section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.internal-section-heading h2 {
-  margin: 5px 0 0;
-  color: #e5f5ff;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.internal-section-heading > svg {
-  color: #62caff;
-  flex-shrink: 0;
-}
-
-/* Eventos */
-
-.event-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
-}
-
-.internal-info-card {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(194, 232, 255, 0.14);
-  border-radius: 13px;
-  background: linear-gradient(
-    145deg,
-    rgba(10, 57, 112, 0.92),
-    rgba(4, 31, 74, 0.96)
-  );
-  box-shadow:
-    0 12px 30px rgba(0, 12, 37, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
-}
-
-.event-card {
-  min-height: 150px;
-  padding: 19px;
-  transition: border-color 180ms ease, transform 180ms ease;
-}
-
-.event-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(1, 164, 255, 0.42);
-}
-
-.internal-card-label {
-  display: block;
-  margin-bottom: 10px;
-  color: #6fcaff;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-}
-
-.event-card h3 {
-  margin: 0 0 15px;
-  color: #e5f5ff;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.internal-card-detail {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 10px;
-  color: #b6d5ec;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.internal-card-detail svg {
-  flex-shrink: 0;
-  color: #68caff;
-}
-
-/* Furacãozinho */
-
-.offensive-card {
-  padding: 21px;
-}
-
-.offensive-card-top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 16px;
-}
-
-.offensive-icon {
-  display: grid;
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
-  place-items: center;
-  color: #7ed4ff;
-  border: 1px solid rgba(1, 164, 255, 0.3);
-  border-radius: 11px;
-  background: rgba(1, 164, 255, 0.1);
-}
-
-.offensive-card-top h3 {
-  margin: 3px 0 0;
-  color: #e7f6ff;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.offensive-description {
-  margin: 0 0 19px;
-  color: #a7c5df;
-  font-size: 11px;
-  line-height: 1.8;
-}
-
-.offensive-rules {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 11px;
-}
-
-.offensive-rule {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-  padding: 13px;
-  border: 1px solid rgba(194, 232, 255, 0.1);
-  border-radius: 9px;
-  background: rgba(194, 232, 255, 0.035);
-}
-
-.offensive-rule-icon {
-  display: grid;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  color: #75ceff;
-  border-radius: 8px;
-  background: rgba(1, 164, 255, 0.1);
-}
-
-.offensive-rule p {
-  margin: 0;
-  color: #91b5d4;
-  font-size: 10px;
-  line-height: 1.65;
-}
-
-.offensive-rule strong {
-  display: block;
-  margin-bottom: 5px;
-  color: #d5edff;
-  font-size: 10px;
-}
-
-.offensive-warning {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 15px;
-  padding: 11px 13px;
-  color: #b9d9ef;
-  border: 1px solid rgba(1, 164, 255, 0.18);
-  border-radius: 8px;
-  background: rgba(1, 164, 255, 0.055);
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-.offensive-warning svg {
-  flex-shrink: 0;
-  color: #70caff;
-}
-
-.internal-dashboard-footer {
-  margin: -8px 0 0;
-  color: #789bbd;
-  font-size: 10px;
-  line-height: 1.7;
-  text-align: center;
-}
-
-/* Responsividade */
-
-@media (max-width: 760px) {
-  .internal-dashboard {
-    width: calc(100% - 36px);
-    gap: 22px;
-    padding: 24px 0 30px;
+  .topbar {
+    padding: 0 12px;
   }
 
-  .offensive-rules {
-    grid-template-columns: 1fr;
+  .context-divider {
+    display: none;
   }
 
-  .event-card {
-    padding: 16px;
+  .context-current {
+    max-width: 122px;
+    font-size: 10px;
   }
-}
 
-@media (max-width: 540px) {
-  .internal-dashboard {
+  .topbar-right {
+    gap: 8px;
+  }
+
+  .connection-state {
+    gap: 6px;
+    font-size: 8px;
+  }
+
+  .topbar-divider {
+    height: 16px;
+  }
+
+  .user-mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .welcome-emblem {
+    transform: scale(0.92);
+    margin-bottom: 21px;
+  }
+
+  .eyebrow {
+    font-size: 8px;
+  }
+
+  .composer-hint {
+    font-size: 8px;
+  }
+
+  .send-button {
+    min-width: 73px;
+  }
+
+  .message-list {
     width: calc(100% - 28px);
-    padding-top: 20px;
   }
 
-  .internal-welcome {
-    padding-right: 8px;
-    padding-left: 8px;
+  .message-avatar {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
   }
 
-  .event-cards {
-    grid-template-columns: 1fr;
+  .message-body {
+    max-width: calc(100% - 40px);
   }
 
-  .event-card {
-    min-height: unset;
-  }
-
-  .offensive-card {
-    padding: 16px;
+  .message-body p {
+    font-size: 11px;
   }
 }
 
+@media (max-width: 420px) {
+  .topbar {
+    padding: 0 10px;
+  }
+
+  .context-current {
+    max-width: 105px;
+  }
+
+  .connection-state {
+    font-size: 7px;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .composer-dock {
+    width: calc(100% - 22px);
+  }
+
+  .composer-form {
+    padding: 10px;
+  }
+
+  .composer-disclaimer {
+    font-size: 7px;
+  }
+
+  .internal-section-heading h2 {
+    font-size: 15px;
+  }
+
+  .offensive-rule {
+    padding: 11px 9px;
+  }
+}
+
+/* =========================================
+   ACESSIBILIDADE E MOVIMENTO
+========================================= */
+
+button,
+a,
+textarea,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid #01a4ff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .spin {
+    animation-duration: 1.8s !important;
+  }
+}

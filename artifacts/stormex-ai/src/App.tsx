@@ -29,7 +29,6 @@ import {
   Bot,
   CalendarDays,
   ChevronDown,
-  Flame,
   Info,
   LoaderCircle,
   MapPin,
@@ -118,16 +117,32 @@ function EventCards() {
   );
 }
 
-function OffensiveCard() {
+function OffensiveCard({
+  active,
+  onActivate,
+}: {
+  active: boolean;
+  onActivate: () => void;
+}) {
   return (
-    <article className="internal-info-card offensive-card">
+    <article
+      className={`internal-info-card offensive-card ${active ? 'offensive-active' : ''}`}
+    >
       <div className="offensive-card-top">
-        <div className="offensive-icon">
+        <div
+          className={`offensive-icon ${active ? 'offensive-icon-active' : 'offensive-icon-inactive'}`}
+          aria-label={active ? 'Furacãozinho ativado' : 'Furacãozinho inativo'}
+        >
           <Tornado size={30} />
         </div>
-        <div>
+
+        <div className="offensive-heading-copy">
           <span className="internal-card-label">FURACÃOZINHO STORMEX</span>
           <h3>Movimente sua jornada!</h3>
+          <span className={`offensive-status ${active ? 'offensive-status-active' : ''}`}>
+            <span className="offensive-status-dot" />
+            {active ? 'OFENSIVA ATIVA' : 'OFENSIVA INATIVA'}
+          </span>
         </div>
       </div>
 
@@ -169,12 +184,45 @@ function OffensiveCard() {
         </div>
       </div>
 
-      <div className="offensive-warning">
-        <Info size={16} />
-        <span>
-          Sua participação faz a diferença. Mantenha sua ofensiva ativa!
-        </span>
+      <div className={`offensive-feedback ${active ? 'offensive-feedback-visible' : ''}`} aria-live="polite">
+        {active ? (
+          <>
+            <span className="offensive-feedback-icon">
+              <Trophy size={20} />
+            </span>
+            <span>
+              <strong>Ofensiva ativada!</strong>
+              Você engajou essa semana. Parabéns! 🎉
+            </span>
+          </>
+        ) : (
+          <>
+            <Info size={16} />
+            <span>
+              Sua participação faz a diferença. Mantenha sua ofensiva ativa!
+            </span>
+          </>
+        )}
       </div>
+
+      <button
+        type="button"
+        className={`offensive-update-button ${active ? 'offensive-update-button-active' : ''}`}
+        onClick={onActivate}
+        disabled={active}
+      >
+        {active ? (
+          <>
+            <ShieldCheck size={18} />
+            Ofensiva atualizada
+          </>
+        ) : (
+          <>
+            <Tornado size={18} />
+            Atualizar ofensiva
+          </>
+        )}
+      </button>
     </article>
   );
 }
@@ -184,18 +232,32 @@ function MessageItem({
   content,
   pending = false,
   profile,
+  offensiveActive,
+  onActivateOffensive,
 }: {
   role: 'user' | 'assistant';
   content: string;
   pending?: boolean;
   profile?: Profile | null;
+  offensiveActive: boolean;
+  onActivateOffensive: () => void;
 }) {
   const isAssistant = role === 'assistant';
 
+  const normalizedContent = content
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\s\u00a0\u202f]+/g, ' ')
+    .toLowerCase();
+
+  const hasFirstEventDate =
+    /24\s+de\s+outubro\s+de\s+2027/.test(normalizedContent);
+
+  const hasSecondEventDate =
+    /0?8\s+de\s+novembro\s+de\s+2027/.test(normalizedContent);
+
   const hasEventDates =
-    isAssistant &&
-    content.includes('24 de outubro de 2027') &&
-    content.includes('8 de novembro de 2027');
+    isAssistant && hasFirstEventDate && hasSecondEventDate;
 
   const mentionsOffensive =
     isAssistant &&
@@ -225,7 +287,12 @@ function MessageItem({
 
             {hasEventDates && <EventCards />}
 
-            {mentionsOffensive && <OffensiveCard />}
+            {mentionsOffensive && (
+              <OffensiveCard
+                active={offensiveActive}
+                onActivate={onActivateOffensive}
+              />
+            )}
           </>
         ) : (
           <p>{content}</p>
@@ -248,6 +315,7 @@ function Home() {
   const [notice, setNotice] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
+  const [offensiveActive, setOffensiveActive] = useState(false);
 
   const conversationViewRef = useRef<HTMLDivElement>(null);
 
@@ -288,6 +356,7 @@ function Home() {
     setActiveId(null);
     setSelectedProfile(null);
     setPendingMessage(null);
+    setOffensiveActive(false);
     setSidebarOpen(false);
   }
 
@@ -295,6 +364,7 @@ function Home() {
     if (createConversation.isPending) return;
 
     setNotice('');
+    setOffensiveActive(false);
 
     try {
       const conversation = await createConversation.mutateAsync({
@@ -321,6 +391,7 @@ function Home() {
     setSelectedProfile(conversation?.profile ?? null);
     setDraft('');
     setNotice('');
+    setOffensiveActive(false);
     setSidebarOpen(false);
   }
 
@@ -369,6 +440,10 @@ function Home() {
     } finally {
       setPendingMessage(null);
     }
+  }
+
+  function activateOffensive() {
+    setOffensiveActive(true);
   }
 
   return (
@@ -588,7 +663,10 @@ function Home() {
                         <Tornado size={25} />
                       </div>
 
-                      <OffensiveCard />
+                      <OffensiveCard
+                        active={offensiveActive}
+                        onActivate={activateOffensive}
+                      />
                     </section>
 
                     <p className="internal-dashboard-footer">
@@ -625,6 +703,8 @@ function Home() {
                       role={message.role}
                       content={message.content}
                       profile={currentProfile}
+                      offensiveActive={offensiveActive}
+                      onActivateOffensive={activateOffensive}
                     />
                   ))}
 
@@ -635,6 +715,8 @@ function Home() {
                         content={pendingMessage}
                         pending
                         profile={currentProfile}
+                        offensiveActive={offensiveActive}
+                        onActivateOffensive={activateOffensive}
                       />
 
                       <article
