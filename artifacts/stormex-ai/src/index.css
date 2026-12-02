@@ -1768,3 +1768,624 @@
   }
 }
 
+/* =========================================
+   PAINEL INTERNO — EVENTOS E OFENSIVAS
+   STORMEX AI
+========================================= */
+
+.internal-dashboard {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(calc(100% - 64px), 850px);
+  flex: 0 0 auto;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 35px 0 42px;
+  gap: 30px;
+  animation: welcome-enter 450ms ease both;
+}
+
+.internal-welcome {
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+  padding: 10px 20px 0;
+}
+
+.internal-welcome .conversation-orbit {
+  margin-bottom: 20px;
+}
+
+.internal-welcome h1 {
+  font-size: clamp(23px, 3vw, 31px);
+}
+
+.internal-welcome p {
+  max-width: 480px;
+}
+
+.internal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.internal-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.internal-section-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.internal-section-heading h2 {
+  margin: 0;
+  color: #e5f5ff;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.internal-section-heading > svg {
+  color: #54bdff;
+  opacity: 0.9;
+}
+
+/* Cards dos eventos */
+
+.event-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.internal-info-card {
+  position: relative;
+  min-width: 0;
+  padding: 21px;
+  overflow: hidden;
+  border: 1px solid rgba(194, 232, 255, 0.14);
+  border-radius: 13px;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(1, 164, 255, 0.12),
+      transparent 52%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(10, 54, 108, 0.88),
+      rgba(5, 35, 78, 0.96)
+    );
+  box-shadow:
+    0 10px 28px rgba(0, 12, 37, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.internal-info-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(1, 164, 255, 0.42);
+  box-shadow:
+    0 15px 32px rgba(0, 12, 37, 0.23),
+    0 0 20px rgba(1, 164, 255, 0.055);
+}
+
+.internal-card-label {
+  display: inline-block;
+  color: #62c5ff;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.event-card h3,
+.offensive-card h3 {
+  margin: 10px 0 17px;
+  color: #e8f6ff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.internal-card-detail {
+  display: flex;
+  align-items: center;
+  margin-top: 11px;
+  gap: 10px;
+  color: #a8c7e3;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.internal-card-detail svg {
+  flex: 0 0 auto;
+  color: #56bdff;
+}
+
+/* Card do Furacãozinho */
+
+.offensive-card {
+  padding: 23px;
+  border-color: rgba(1, 164, 255, 0.24);
+  background:
+    radial-gradient(
+      ellipse at 0% 0%,
+      rgba(1, 164, 255, 0.15),
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(8, 49, 101, 0.97),
+      rgba(4, 31, 74, 0.98)
+    );
+}
+
+.offensive-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.offensive-icon {
+  display: grid;
+  flex: 0 0 49px;
+  width: 49px;
+  height: 49px;
+  place-items: center;
+  color: #75d0ff;
+  border: 1px solid rgba(1, 164, 255, 0.4);
+  border-radius: 13px;
+  background: rgba(1, 164, 255, 0.12);
+  box-shadow: 0 0 20px rgba(1, 164, 255, 0.08);
+}
+
+.offensive-card-top h3 {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+.offensive-description {
+  max-width: 690px;
+  margin: 19px 0 21px;
+  color: #a8c5df;
+  font-size: 10px;
+  line-height: 1.9;
+}
+
+.offensive-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.offensive-rule {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 13px 11px;
+  gap: 10px;
+  border: 1px solid rgba(194, 232, 255, 0.09);
+  border-radius: 9px;
+  background: rgba(194, 232, 255, 0.035);
+}
+
+.offensive-rule-icon {
+  display: grid;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  color: #67caff;
+  border-radius: 7px;
+  background: rgba(1, 164, 255, 0.1);
+}
+
+.offensive-rule p {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  margin: 0;
+  gap: 5px;
+  color: #91b4d2;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+.offensive-rule strong {
+  color: #d9efff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.offensive-warning {
+  display: flex;
+  align-items: center;
+  margin-top: 17px;
+  padding: 11px 13px;
+  gap: 9px;
+  color: #b8d9f1;
+  border: 1px solid rgba(1, 164, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(1, 164, 255, 0.07);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.offensive-warning svg {
+  flex: 0 0 auto;
+  color: #66caff;
+}
+
+.internal-dashboard-footer {
+  margin: -8px 0 0;
+  color: #789cbe;
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.8;
+}
+
+/* Responsividade do painel interno */
+
+@media (max-width: 760px) {
+  .internal-dashboard {
+    width: calc(100% - 36px);
+    padding: 27px 0 32px;
+    gap: 25px;
+  }
+
+  .internal-welcome {
+    width: 100%;
+    padding: 8px 10px 0;
+  }
+
+  .internal-section-heading h2 {
+    font-size: 17px;
+  }
+
+  .internal-info-card {
+    padding: 17px;
+  }
+
+  .offensive-card {
+    padding: 19px;
+  }
+
+  .offensive-rules {
+    grid-template-columns: 1fr;
+  }
+
+  .offensive-rule {
+    align-items: center;
+  }
+}
+
+@media (max-width: 540px) {
+  .internal-dashboard {
+    width: calc(100% - 28px);
+    padding-top: 23px;
+    gap: 23px;
+  }
+
+  .event-cards {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .event-card {
+    padding: 18px;
+  }
+
+  .event-card h3 {
+    margin-bottom: 13px;
+  }
+
+  .offensive-card {
+    padding: 16px;
+  }
+
+  .offensive-card-top {
+    gap: 11px;
+  }
+
+  .offensive-icon {
+    flex-basis: 43px;
+    width: 43px;
+    height: 43px;
+  }
+
+  .offensive-card-top h3 {
+    font-size: 13px;
+  }
+
+  .offensive-description {
+    font-size: 9px;
+  }
+
+  .internal-dashboard-footer {
+    padding: 0 8px;
+  }
+}
+
+/* ========================================
+   PAINEL INTERNO — EVENTOS E FURACÃOZINHO
+======================================== */
+
+.internal-dashboard {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: min(calc(100% - 48px), 820px);
+  margin: 0 auto;
+  padding: 30px 0 38px;
+  animation: welcome-enter 400ms ease both;
+}
+
+.internal-welcome {
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+  padding: 8px 20px 10px;
+}
+
+.internal-welcome h1 {
+  margin: 10px 0 8px;
+}
+
+.internal-welcome p {
+  max-width: 500px;
+}
+
+/* Seções */
+
+.internal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.internal-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.internal-section-heading h2 {
+  margin: 5px 0 0;
+  color: #e5f5ff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.internal-section-heading > svg {
+  color: #62caff;
+  flex-shrink: 0;
+}
+
+/* Eventos */
+
+.event-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.internal-info-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(194, 232, 255, 0.14);
+  border-radius: 13px;
+  background: linear-gradient(
+    145deg,
+    rgba(10, 57, 112, 0.92),
+    rgba(4, 31, 74, 0.96)
+  );
+  box-shadow:
+    0 12px 30px rgba(0, 12, 37, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.event-card {
+  min-height: 150px;
+  padding: 19px;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.event-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(1, 164, 255, 0.42);
+}
+
+.internal-card-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #6fcaff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.event-card h3 {
+  margin: 0 0 15px;
+  color: #e5f5ff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.internal-card-detail {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+  color: #b6d5ec;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.internal-card-detail svg {
+  flex-shrink: 0;
+  color: #68caff;
+}
+
+/* Furacãozinho */
+
+.offensive-card {
+  padding: 21px;
+}
+
+.offensive-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.offensive-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  color: #7ed4ff;
+  border: 1px solid rgba(1, 164, 255, 0.3);
+  border-radius: 11px;
+  background: rgba(1, 164, 255, 0.1);
+}
+
+.offensive-card-top h3 {
+  margin: 3px 0 0;
+  color: #e7f6ff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.offensive-description {
+  margin: 0 0 19px;
+  color: #a7c5df;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.offensive-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.offensive-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid rgba(194, 232, 255, 0.1);
+  border-radius: 9px;
+  background: rgba(194, 232, 255, 0.035);
+}
+
+.offensive-rule-icon {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: #75ceff;
+  border-radius: 8px;
+  background: rgba(1, 164, 255, 0.1);
+}
+
+.offensive-rule p {
+  margin: 0;
+  color: #91b5d4;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.offensive-rule strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #d5edff;
+  font-size: 10px;
+}
+
+.offensive-warning {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 11px 13px;
+  color: #b9d9ef;
+  border: 1px solid rgba(1, 164, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(1, 164, 255, 0.055);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.offensive-warning svg {
+  flex-shrink: 0;
+  color: #70caff;
+}
+
+.internal-dashboard-footer {
+  margin: -8px 0 0;
+  color: #789bbd;
+  font-size: 10px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* Responsividade */
+
+@media (max-width: 760px) {
+  .internal-dashboard {
+    width: calc(100% - 36px);
+    gap: 22px;
+    padding: 24px 0 30px;
+  }
+
+  .offensive-rules {
+    grid-template-columns: 1fr;
+  }
+
+  .event-card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 540px) {
+  .internal-dashboard {
+    width: calc(100% - 28px);
+    padding-top: 20px;
+  }
+
+  .internal-welcome {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .event-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .event-card {
+    min-height: unset;
+  }
+
+  .offensive-card {
+    padding: 16px;
+  }
+}
+

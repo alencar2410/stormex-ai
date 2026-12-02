@@ -27,15 +27,19 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import {
   Bot,
+  CalendarDays,
   ChevronDown,
+  Flame,
   Info,
   LoaderCircle,
+  MapPin,
   Menu,
   MessageSquareText,
   Plus,
   Send,
   ShieldCheck,
   Sparkles,
+  Trophy,
   X,
   Users,
   BriefcaseBusiness,
@@ -427,34 +431,147 @@ function Home() {
                   <p>{getApiErrorMessage(messagesQuery.error)}</p>
                 </div>
               ) : activeId && messages.length === 0 && !pendingMessage ? (
-                <div className="conversation-start-state" data-testid="text-empty-conversation">
-                  <div className="conversation-orbit">
-                    <MessageSquareText size={22} />
-                  </div>
+                currentProfile === 'internal' ? (
+                  <div className="internal-dashboard" data-testid="text-empty-conversation">
+                    <div className="conversation-start-state internal-welcome">
+                      <div className="conversation-orbit">
+                        <MessageSquareText size={22} />
+                      </div>
 
-                  {currentProfile === 'internal' ? (
-                    <>
                       <span className="eyebrow">ESPAÇO DO COLABORADOR</span>
                       <h1>Que bom ter você por aqui! 💙</h1>
                       <p>
                         Sou a STORMEX AI e estou aqui para ajudar no seu dia a dia
-                        na STORMEX. Podemos conversar sobre eventos, Furacãozinho,
-                        ofensivas, campanhas, reconhecimento e muito mais.
-                        Como posso ajudar você hoje?
+                        na STORMEX. Confira os próximos eventos e acompanhe sua
+                        ofensiva!
                       </p>
-                    </>
-                  ) : (
-                    <>
-                      <span className="eyebrow">ESPAÇO DO CLIENTE E VISITANTE</span>
-                      <h1>Seja muito bem-vindo à STORMEX!</h1>
-                      <p>
-                        Sou a STORMEX AI e posso apresentar nossa empresa,
-                        nossas soluções e nossas áreas de atuação em tecnologia.
-                        O que gostaria de conhecer?
-                      </p>
-                    </>
-                  )}
-                </div>
+                    </div>
+
+                    <section className="internal-section" aria-labelledby="events-heading">
+                      <div className="internal-section-heading">
+                        <div>
+                          <span className="eyebrow">FIQUE POR DENTRO</span>
+                          <h2 id="events-heading">Próximos eventos</h2>
+                        </div>
+                        <CalendarDays size={22} />
+                      </div>
+
+                      <div className="event-cards">
+                        <article className="internal-info-card event-card">
+                          <span className="internal-card-label">EVENTO STORMEX</span>
+                          <h3>Storm Chat</h3>
+                          <div className="internal-card-detail">
+                            <CalendarDays size={16} />
+                            <span>13 de abril de 2027</span>
+                          </div>
+                          <div className="internal-card-detail">
+                            <MapPin size={16} />
+                            <span>Storm Chat</span>
+                          </div>
+                        </article>
+
+                        <article className="internal-info-card event-card">
+                          <span className="internal-card-label">EVENTO STORMEX</span>
+                          <h3>Storm Chat</h3>
+                          <div className="internal-card-detail">
+                            <CalendarDays size={16} />
+                            <span>24 de outubro de 2027</span>
+                          </div>
+                          <div className="internal-card-detail">
+                            <MapPin size={16} />
+                            <span>Storm Chat</span>
+                          </div>
+                        </article>
+                      </div>
+                    </section>
+
+                    <section className="internal-section" aria-labelledby="offensive-heading">
+                      <div className="internal-section-heading">
+                        <div>
+                          <span className="eyebrow">ENGAJAMENTO E PARTICIPAÇÃO</span>
+                          <h2 id="offensive-heading">Sua ofensiva</h2>
+                        </div>
+                        <Flame size={23} />
+                      </div>
+
+                      <article className="internal-info-card offensive-card">
+                        <div className="offensive-card-top">
+                          <div className="offensive-icon">
+                            <Flame size={25} />
+                          </div>
+                          <div>
+                            <span className="internal-card-label">FURACÃOZINHO</span>
+                            <h3>Não deixe sua ofensiva parar!</h3>
+                          </div>
+                        </div>
+
+                        <p className="offensive-description">
+                          O Furacãozinho acompanha a sequência de participação
+                          dos colaboradores nos eventos e iniciativas da STORMEX.
+                          Cada presença ajuda você a manter sua ofensiva ativa.
+                        </p>
+
+                        <div className="offensive-rules">
+                          <div className="offensive-rule">
+                            <span className="offensive-rule-icon">
+                              <CalendarDays size={17} />
+                            </span>
+                            <p>
+                              <strong>Participe dos eventos</strong>
+                              Cada participação aumenta sua sequência.
+                            </p>
+                          </div>
+
+                          <div className="offensive-rule">
+                            <span className="offensive-rule-icon">
+                              <Flame size={17} />
+                            </span>
+                            <p>
+                              <strong>Não perca a sequência</strong>
+                              Se faltar a um evento, sua ofensiva é perdida.
+                            </p>
+                          </div>
+
+                          <div className="offensive-rule">
+                            <span className="offensive-rule-icon">
+                              <Trophy size={17} />
+                            </span>
+                            <p>
+                              <strong>Conquiste reconhecimentos</strong>
+                              Sequências maiores podem render recompensas.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="offensive-warning">
+                          <Info size={16} />
+                          <span>
+                            Atenção: uma ofensiva perdida não pode ser recuperada.
+                          </span>
+                        </div>
+                      </article>
+                    </section>
+
+                    <p className="internal-dashboard-footer">
+                      Tem dúvidas? Converse com a STORMEX AI sobre eventos,
+                      campanhas, iniciativas e ofensivas.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="conversation-start-state" data-testid="text-empty-conversation">
+                    <div className="conversation-orbit">
+                      <MessageSquareText size={22} />
+                    </div>
+
+                    <span className="eyebrow">ESPAÇO DO CLIENTE E VISITANTE</span>
+                    <h1>Seja muito bem-vindo à STORMEX!</h1>
+                    <p>
+                      Sou a STORMEX AI e posso apresentar nossa empresa,
+                      nossas soluções e nossas áreas de atuação em tecnologia.
+                      O que gostaria de conhecer?
+                    </p>
+                  </div>
+                )
               ) : (
                 <div
                   className="message-list"

@@ -106,24 +106,25 @@ troca de experiências, integração e fortalecimento da equipe.
 
 OFENSIVAS E PARTICIPAÇÃO DOS COLABORADORES
 
-Ajude a acompanhar as ofensivas, entendidas como sequências
-de participação e envolvimento dos colaboradores nas atividades
-e iniciativas da empresa.
+O Furacãozinho acompanha a sequência de participação dos colaboradores
+nos eventos da STORMEX.
 
-Quando houver dados disponíveis, ajude a consultar:
-- Sequências de participação dos colaboradores.
-- Presença e participação nos eventos.
-- Histórico de atividades.
-- Evolução do engajamento.
-- Conquistas, reconhecimentos e rankings.
-- Destaques individuais e coletivos.
+Cada participação em um evento aumenta a ofensiva.
+Se o colaborador faltar a um evento, perde toda a sequência acumulada.
+Uma ofensiva perdida não pode ser recuperada.
+
+Sequências maiores podem gerar recompensas e reconhecimentos.
+
+O controle atual de participação é realizado manualmente.
+Não invente dados individuais, números de ofensivas, presenças,
+pontuações, rankings ou recompensas específicas.
+
+Quando perguntarem sobre dados pessoais ou rankings,
+explique que não há acesso automático a esses registros
+e que é necessário consultar o controle de participação.
 
 Incentive a continuidade das participações de maneira positiva,
 sem constranger ou desvalorizar quem participa menos.
-
-Não invente nomes, números, pontuações, presenças, rankings,
-ofensivas ou resultados. Se os dados não estiverem disponíveis,
-explique que ainda não consegue confirmar essas informações.
 
 ROTINA DOS COLABORADORES
 
@@ -326,6 +327,74 @@ function getEventAnswer(message: string): string | null {
   ].join("\n");
 }
 
+function getOffensiveAnswer(message: string): string | null {
+  const normalized = message
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+  const asksAboutOffensive =
+    /\b(furacaozinho|ofensiva|ofensivas|sequencia|sequencias|streak)\b/i.test(normalized);
+
+  if (!asksAboutOffensive) {
+    return null;
+  }
+
+  const asksAboutPersonalData =
+    /\b(minha|minhas|meu|meus|minha atual|quantos|quantas|ranking|posicao|pontuacao|pontos|presenca|historico|quem esta|quem tem)\b/i.test(normalized);
+
+  if (asksAboutPersonalData) {
+    return [
+      "O Furacãozinho acompanha as sequências de participação dos colaboradores nos eventos da STORMEX.",
+      "",
+      "No momento, não tenho acesso automático ao controle individual de presenças e ofensivas, pois esse acompanhamento é realizado manualmente.",
+      "",
+      "Por isso, não consigo confirmar sua sequência atual, pontuação ou posição em um ranking. Para consultar esses dados, é necessário verificar o controle de participação da equipe."
+    ].join("\n");
+  }
+
+  const asksAboutRecovery =
+    /\b(perdi|perder|perdida|perdido|recuperar|recuperacao|voltar|restaurar)\b/i.test(normalized);
+
+  if (asksAboutRecovery) {
+    return [
+      "No Furacãozinho, a regra da ofensiva é simples:",
+      "",
+      "- Cada participação em um evento aumenta sua sequência.",
+      "- Se você faltar a um evento, perde toda a sequência acumulada.",
+      "- Uma ofensiva perdida não pode ser recuperada.",
+      "",
+      "A melhor forma de manter sua ofensiva é continuar participando dos eventos da STORMEX!"
+    ].join("\n");
+  }
+
+  const asksAboutRewards =
+    /\b(recompensa|recompensas|premio|premios|ganhar|conquista|conquistas)\b/i.test(normalized);
+
+  if (asksAboutRewards) {
+    return [
+      "O Furacãozinho também incentiva a participação contínua!",
+      "",
+      "Sequências maiores de participação podem gerar recompensas e reconhecimentos.",
+      "",
+      "Os tipos de recompensa e os critérios específicos não estão cadastrados nas informações disponíveis."
+    ].join("\n");
+  }
+
+  return [
+    "O **Furacãozinho** acompanha a sequência de participação dos colaboradores nos eventos da STORMEX.",
+    "",
+    "Funciona assim:",
+    "",
+    "- **Participou do evento:** sua ofensiva aumenta.",
+    "- **Faltou a um evento:** toda a sequência acumulada é perdida.",
+    "- **Perdeu a ofensiva:** não é possível recuperá-la.",
+    "- **Manteve uma sequência maior:** pode conquistar recompensas e reconhecimentos.",
+    "",
+    "O acompanhamento das presenças é feito manualmente. Por isso, não consigo consultar automaticamente sua ofensiva individual, mas posso explicar as regras e ajudar com as informações do Furacãozinho."
+  ].join("\n");
+}
+
 router.get("/chat/status", (_req, res): void => {
   res.json(
     GetChatStatusResponse.parse({
@@ -483,7 +552,14 @@ router.post(
       : [];
 
     try {
-      let answer = getEventAnswer(messageText);
+      let answer =
+        profile === "internal"
+          ? getOffensiveAnswer(messageText)
+          : null;
+
+      if (!answer) {
+        answer = getEventAnswer(messageText);
+      }
 
       if (!answer) {
         const response = await fetch(GROQ_URL, {
