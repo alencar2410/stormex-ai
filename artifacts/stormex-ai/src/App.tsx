@@ -43,6 +43,8 @@ import {
   X,
   Users,
   BriefcaseBusiness,
+  Tornado,
+  Target,
 } from 'lucide-react';
 import {
   Route,
@@ -76,16 +78,129 @@ function getApiErrorMessage(error: unknown): string {
   return 'Não foi possível concluir a solicitação. Tente novamente.';
 }
 
+function EventCards() {
+  return (
+    <div className="event-cards message-event-cards">
+      <article className="internal-info-card event-card">
+        <div className="event-card-visual">
+          <Tornado size={34} />
+          <img src="/logo-stormex.svg" alt="STORMEX" />
+        </div>
+        <span className="internal-card-label">EVENTO STORMEX</span>
+        <h3>Storm Chat</h3>
+        <div className="internal-card-detail">
+          <CalendarDays size={16} />
+          <span>24 de outubro de 2027</span>
+        </div>
+        <div className="internal-card-detail">
+          <MapPin size={16} />
+          <span>Storm Chat</span>
+        </div>
+      </article>
+
+      <article className="internal-info-card event-card">
+        <div className="event-card-visual">
+          <Tornado size={34} />
+          <img src="/logo-stormex.svg" alt="STORMEX" />
+        </div>
+        <span className="internal-card-label">EVENTO STORMEX</span>
+        <h3>Storm Chat</h3>
+        <div className="internal-card-detail">
+          <CalendarDays size={16} />
+          <span>8 de novembro de 2027</span>
+        </div>
+        <div className="internal-card-detail">
+          <MapPin size={16} />
+          <span>Storm Chat</span>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+function OffensiveCard() {
+  return (
+    <article className="internal-info-card offensive-card">
+      <div className="offensive-card-top">
+        <div className="offensive-icon">
+          <Tornado size={30} />
+        </div>
+        <div>
+          <span className="internal-card-label">FURACÃOZINHO STORMEX</span>
+          <h3>Movimente sua jornada!</h3>
+        </div>
+      </div>
+
+      <p className="offensive-description">
+        O Furacãozinho incentiva o desenvolvimento e a participação dos
+        colaboradores nas iniciativas internas da STORMEX. Avance nas suas
+        metas, participe e fortaleça seu engajamento!
+      </p>
+
+      <div className="offensive-rules">
+        <div className="offensive-rule">
+          <span className="offensive-rule-icon">
+            <Target size={19} />
+          </span>
+          <p>
+            <strong>Conclua suas metas</strong>
+            Avance nos seus objetivos e acompanhe suas conquistas.
+          </p>
+        </div>
+
+        <div className="offensive-rule">
+          <span className="offensive-rule-icon">
+            <CalendarDays size={19} />
+          </span>
+          <p>
+            <strong>Participe dos eventos internos</strong>
+            Esteja presente nas atividades e iniciativas da STORMEX.
+          </p>
+        </div>
+
+        <div className="offensive-rule">
+          <span className="offensive-rule-icon">
+            <Trophy size={19} />
+          </span>
+          <p>
+            <strong>Conquiste engajamento</strong>
+            Mantenha sua participação e conquiste reconhecimentos.
+          </p>
+        </div>
+      </div>
+
+      <div className="offensive-warning">
+        <Info size={16} />
+        <span>
+          Sua participação faz a diferença. Mantenha sua ofensiva ativa!
+        </span>
+      </div>
+    </article>
+  );
+}
+
 function MessageItem({
   role,
   content,
   pending = false,
+  profile,
 }: {
   role: 'user' | 'assistant';
   content: string;
   pending?: boolean;
+  profile?: Profile | null;
 }) {
   const isAssistant = role === 'assistant';
+
+  const hasEventDates =
+    isAssistant &&
+    content.includes('24 de outubro de 2027') &&
+    content.includes('8 de novembro de 2027');
+
+  const mentionsOffensive =
+    isAssistant &&
+    profile === 'internal' &&
+    /furac[aã]ozinho|ofensiva/i.test(content);
 
   return (
     <article
@@ -105,7 +220,13 @@ function MessageItem({
         </div>
 
         {isAssistant ? (
-          <ReactMarkdown>{content}</ReactMarkdown>
+          <>
+            <ReactMarkdown>{content}</ReactMarkdown>
+
+            {hasEventDates && <EventCards />}
+
+            {mentionsOffensive && <OffensiveCard />}
+          </>
         ) : (
           <p>{content}</p>
         )}
@@ -133,8 +254,7 @@ function Home() {
   const conversations = conversationsQuery.data ?? [];
   const activeConversation = conversations.find((item) => item.id === activeId);
 
-  const currentProfile =
-    activeConversation?.profile ?? selectedProfile;
+  const currentProfile = activeConversation?.profile ?? selectedProfile;
 
   const messagesQuery = useGetConversationMessages(activeId ?? '', {
     query: {
@@ -442,8 +562,8 @@ function Home() {
                       <h1>Que bom ter você por aqui! 💙</h1>
                       <p>
                         Sou a STORMEX AI e estou aqui para ajudar no seu dia a dia
-                        na STORMEX. Confira os próximos eventos e acompanhe sua
-                        ofensiva!
+                        na STORMEX. Confira os próximos eventos e acompanhe seu
+                        engajamento!
                       </p>
                     </div>
 
@@ -456,105 +576,24 @@ function Home() {
                         <CalendarDays size={22} />
                       </div>
 
-                      <div className="event-cards">
-                        <article className="internal-info-card event-card">
-                          <span className="internal-card-label">EVENTO STORMEX</span>
-                          <h3>Storm Chat</h3>
-                          <div className="internal-card-detail">
-                            <CalendarDays size={16} />
-                            <span>13 de abril de 2027</span>
-                          </div>
-                          <div className="internal-card-detail">
-                            <MapPin size={16} />
-                            <span>Storm Chat</span>
-                          </div>
-                        </article>
-
-                        <article className="internal-info-card event-card">
-                          <span className="internal-card-label">EVENTO STORMEX</span>
-                          <h3>Storm Chat</h3>
-                          <div className="internal-card-detail">
-                            <CalendarDays size={16} />
-                            <span>24 de outubro de 2027</span>
-                          </div>
-                          <div className="internal-card-detail">
-                            <MapPin size={16} />
-                            <span>Storm Chat</span>
-                          </div>
-                        </article>
-                      </div>
+                      <EventCards />
                     </section>
 
                     <section className="internal-section" aria-labelledby="offensive-heading">
                       <div className="internal-section-heading">
                         <div>
                           <span className="eyebrow">ENGAJAMENTO E PARTICIPAÇÃO</span>
-                          <h2 id="offensive-heading">Sua ofensiva</h2>
+                          <h2 id="offensive-heading">Furacãozinho</h2>
                         </div>
-                        <Flame size={23} />
+                        <Tornado size={25} />
                       </div>
 
-                      <article className="internal-info-card offensive-card">
-                        <div className="offensive-card-top">
-                          <div className="offensive-icon">
-                            <Flame size={25} />
-                          </div>
-                          <div>
-                            <span className="internal-card-label">FURACÃOZINHO</span>
-                            <h3>Não deixe sua ofensiva parar!</h3>
-                          </div>
-                        </div>
-
-                        <p className="offensive-description">
-                          O Furacãozinho acompanha a sequência de participação
-                          dos colaboradores nos eventos e iniciativas da STORMEX.
-                          Cada presença ajuda você a manter sua ofensiva ativa.
-                        </p>
-
-                        <div className="offensive-rules">
-                          <div className="offensive-rule">
-                            <span className="offensive-rule-icon">
-                              <CalendarDays size={17} />
-                            </span>
-                            <p>
-                              <strong>Participe dos eventos</strong>
-                              Cada participação aumenta sua sequência.
-                            </p>
-                          </div>
-
-                          <div className="offensive-rule">
-                            <span className="offensive-rule-icon">
-                              <Flame size={17} />
-                            </span>
-                            <p>
-                              <strong>Não perca a sequência</strong>
-                              Se faltar a um evento, sua ofensiva é perdida.
-                            </p>
-                          </div>
-
-                          <div className="offensive-rule">
-                            <span className="offensive-rule-icon">
-                              <Trophy size={17} />
-                            </span>
-                            <p>
-                              <strong>Conquiste reconhecimentos</strong>
-                              Sequências maiores podem render recompensas.
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="offensive-warning">
-                          <Info size={16} />
-                          <span>
-                            Atenção: uma ofensiva perdida não pode ser recuperada.
-                          </span>
-                        </div>
-                      </article>
+                      <OffensiveCard />
                     </section>
 
                     <p className="internal-dashboard-footer">
-                      Tem dúvidas? Converse com a STORMEX AI sobre eventos,
-                      campanhas, iniciativas e ofensivas.
+                      Tem dúvidas? Converse com a STORMEX AI sobre metas,
+                      eventos, campanhas e iniciativas internas.
                     </p>
                   </div>
                 ) : (
@@ -585,6 +624,7 @@ function Home() {
                       key={message.id}
                       role={message.role}
                       content={message.content}
+                      profile={currentProfile}
                     />
                   ))}
 
@@ -594,6 +634,7 @@ function Home() {
                         role="user"
                         content={pendingMessage}
                         pending
+                        profile={currentProfile}
                       />
 
                       <article
@@ -655,7 +696,7 @@ function Home() {
                   </span>
                   <span className="profile-choice-text">
                     <strong>Sou colaborador</strong>
-                    <span>Eventos, campanhas, ofensivas e iniciativas internas.</span>
+                    <span>Metas, eventos, campanhas e iniciativas internas.</span>
                   </span>
                   <span className="profile-choice-arrow">→</span>
                 </button>

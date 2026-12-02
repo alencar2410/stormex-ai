@@ -277,6 +277,40 @@ Seu papel é representar a STORMEX com profissionalismo,
 transmitir confiança e ajudar o visitante a conhecer a empresa.
 `;
 
+function normalizeText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+/**
+ * Bloqueia tentativas de acesso a informações internas
+ * quando a conversa está usando o perfil externo.
+ *
+ * A checagem acontece no backend, antes de chamar a Groq.
+ */
+function getExternalAccessRefusal(message: string): string | null {
+  const normalized = normalizeText(message);
+
+  const claimsToBeEmployee =
+    /\b(sou|eu sou|trabalho na|trabalho na empresa|faco parte da equipe|faco parte da stormex|sou funcionario|sou funcionaria|sou membro da equipe)\b/.test(normalized) &&
+    /\b(colaborador|colaboradora|funcionario|funcionaria|equipe|time|stormex)\b/.test(normalized);
+
+  const asksForInternalContent =
+    /\b(furacaozinho|ofensiva|ofensivas|ranking|rankings|campanha interna|campanhas internas|iniciativa interna|iniciativas internas|evento interno|eventos internos|meta interna|metas internas|metas dos colaboradores|presenca dos colaboradores|participacao dos colaboradores|comunicado interno|comunicados internos|informacao interna|informacoes internas)\b/.test(normalized);
+
+  if (!claimsToBeEmployee && !asksForInternalContent) {
+    return null;
+  }
+
+  return [
+    "Esse conteúdo é exclusivo para os colaboradores da STORMEX.",
+    "",
+    "Para continuar, acesse a plataforma pelo perfil de colaborador e faça seu login interno."
+  ].join("\n");
+}
+
 function getEventAnswer(message: string): string | null {
   const text = message.toLowerCase();
 
@@ -328,10 +362,7 @@ function getEventAnswer(message: string): string | null {
 }
 
 function getOffensiveAnswer(message: string): string | null {
-  const normalized = message
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+  const normalized = normalizeText(message);
 
   const asksAboutOffensive =
     /\b(furacaozinho|ofensiva|ofensivas|sequencia|sequencias|streak)\b/i.test(normalized);
@@ -538,6 +569,7 @@ router.post(
     }
 
     const profile: Profile = conversation?.profile ?? parsed.data.profile;
+
     const systemContext =
       profile === "internal"
         ? internalStormexContext
@@ -552,15 +584,24 @@ router.post(
       : [];
 
     try {
-      let answer =
-        profile === "internal"
-          ? getOffensiveAnswer(messageText)
-          : null;
+      let answer: string | null = null;
 
+      // 1. Primeiro, protege o perfil externo de solicitações internas.
+      if (profile === "external") {
+        answer = getExternalAccessRefusal(messageText);
+      }
+
+      // 2. No perfil interno, responde às perguntas do Furacãozinho.
+      if (!answer && profile === "internal") {
+        answer = getOffensiveAnswer(messageText);
+      }
+
+      // 3. Os eventos institucionais continuam disponíveis nos dois perfis.
       if (!answer) {
         answer = getEventAnswer(messageText);
       }
 
+      // 4. Somente perguntas que não foram tratadas acima chegam à Groq.
       if (!answer) {
         const response = await fetch(GROQ_URL, {
           method: "POST",
