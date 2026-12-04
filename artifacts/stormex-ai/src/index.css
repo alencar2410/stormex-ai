@@ -3596,3 +3596,54 @@ body {
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
+
+/* =========================================
+   STORMEX AI — CONTRASTE AZUL EM TODA A INTERFACE
+========================================= */
+
+/* RESPOSTAS COMPLETAS DA INTELIGÊNCIA ARTIFICIAL */
+.message-row-assistant .message-body,
+.message-row-assistant .message-body * {
+  color: #052659 !important;
+}
+
+/* TÍTULOS DA TELA INICIAL */
+.chat-stage h1,
+.chat-stage h2,
+.chat-stage h3 {
+  color: #052659 !important;
+}
+
+/* CARDS: SOU COLABORADOR / SOU CLIENTE */
+.profile-choice-card,
+.profile-choice-card * {
+  color: #052659 !important;
+}
+
+/* TEXTOS DOS CARDS COM BOA LEITURA */
+.profile-choice-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(220, 240, 255, 0.92)
+  ) !important;
+
+  border: 1px solid rgba(1, 132, 220, 0.30) !important;
+
+  box-shadow:
+    0 8px 26px rgba(5, 38, 89, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* ÍCONES DOS CARDS */
+.profile-choice-card svg {
+  color: #087bc1 !important;
+  stroke: #087bc1 !important;
+}
+
+/* TEXTOS DE APOIO E DESCRIÇÕES */
+.profile-choice-card p,
+.profile-choice-card span,
+.profile-choice-card small {
+  color: #24527b !important;
+}
