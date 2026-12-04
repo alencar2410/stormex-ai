@@ -376,9 +376,9 @@ function ExecutiveArea({ onBack }: { onBack: () => void }) {
 
   const metrics = [
     { title: 'Colaboradores', value: '53', detail: 'Equipe STORMEX', icon: Users },
-    { title: 'Engajamento', value: '84%', detail: 'Indicador ilustrativo', icon: Activity },
-    { title: 'Presença em eventos', value: '91%', detail: 'Indicador ilustrativo', icon: CalendarDays },
-    { title: 'Integração', value: 'Alta', detail: 'Indicador ilustrativo', icon: TrendingUp },
+    { title: 'Engajamento', value: '84%', detail: 'Cenário demonstrativo', icon: Activity },
+    { title: 'Presença em eventos', value: '91%', detail: 'Cenário demonstrativo', icon: CalendarDays },
+    { title: 'Integração', value: 'Alta', detail: 'Cenário demonstrativo', icon: TrendingUp },
   ];
 
   const initiatives = [
@@ -416,9 +416,9 @@ function ExecutiveArea({ onBack }: { onBack: () => void }) {
       </section>
 
       <div className="executive-simulation-warning">
-        <strong>SIMULAÇÃO — DADOS ILUSTRATIVOS.</strong> Os percentuais e indicadores deste painel
-        são exemplos visuais, não resultados medidos da STORMEX. Substitua-os por dados reais antes
-        de tomar decisões.
+        <strong>PAINEL DEMONSTRATIVO</strong>
+        <span>Visualização de como a STORMEX poderá acompanhar a evolução das iniciativas.
+        Os indicadores numéricos são cenários de demonstração, ainda não conectados a dados reais.</span>
       </div>
 
       <section className="executive-metrics">
@@ -450,9 +450,9 @@ function ExecutiveArea({ onBack }: { onBack: () => void }) {
           <div className="executive-chart-heading">
             <div>
               <strong>Panorama das iniciativas</strong>
-              <span>Valores ilustrativos para demonstração</span>
+              <span>Visão consolidada das frentes de atuação</span>
             </div>
-            <span className="executive-demo-tag">SIMULAÇÃO</span>
+            <span className="executive-demo-tag">MODELO DE ACOMPANHAMENTO</span>
           </div>
           <div className="executive-bars">
             {bars.map((bar) => (
@@ -503,8 +503,8 @@ function ExecutiveArea({ onBack }: { onBack: () => void }) {
 
         <div className="executive-comparison">
           <article>
-            <span className="executive-comparison-label">CENÁRIO ANTERIOR</span>
-            <h3>Desafios identificados</h3>
+            <span className="executive-comparison-label">PONTO DE PARTIDA</span>
+            <h3>Onde queremos evoluir</h3>
             <ul>
               <li>Comunicação distribuída e pouco centralizada.</li>
               <li>Dificuldade de envolver todos os colaboradores.</li>
@@ -513,8 +513,8 @@ function ExecutiveArea({ onBack }: { onBack: () => void }) {
             </ul>
           </article>
           <article className="executive-comparison-after">
-            <span className="executive-comparison-label">INICIATIVAS PROPOSTAS</span>
-            <h3>Uma jornada mais conectada</h3>
+            <span className="executive-comparison-label">PRÓXIMA ETAPA</span>
+            <h3>Uma operação mais integrada</h3>
             <ul>
               <li>Estelar como ponto de apoio e comunicação.</li>
               <li>Gamificação para incentivar metas e participação.</li>
