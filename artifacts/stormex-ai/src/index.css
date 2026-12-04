@@ -4023,3 +4023,26 @@ body {
     radial-gradient(ellipse at 88% 82%, rgba(1, 164, 255, 0.13), transparent 58%),
     linear-gradient(135deg, #ffffff 0%, #f3faff 45%, #e5f4ff 100%) !important;
 }
+/* CONTRASTE FINAL DAS RESPOSTAS DA IA STORMEX */
+.message-row:not(.message-row-user) .message-body,
+.message-row:not(.message-row-user) .message-body p,
+.message-row:not(.message-row-user) .message-body li,
+.message-row:not(.message-row-user) .message-body strong,
+.message-row:not(.message-row-user) .message-body em,
+.message-row:not(.message-row-user) .message-body h1,
+.message-row:not(.message-row-user) .message-body h2,
+.message-row:not(.message-row-user) .message-body h3 {
+  color: #052659 !important;
+}
+
+.message-row:not(.message-row-user) .message-author {
+  color: #087bc1 !important;
+}
+
+/* AZUL MAIS DISTRIBUÍDO NO FUNDO */
+.stormex-shell {
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(1, 164, 255, .13), transparent 48%),
+    radial-gradient(ellipse at 85% 75%, rgba(1, 164, 255, .12), transparent 50%),
+    linear-gradient(135deg, #ffffff 0%, #f0f8ff 50%, #e5f4ff 100%) !important;
+}
