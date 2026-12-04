@@ -5416,3 +5416,24 @@ body {
     filter: none !important;
   }
 }
+
+/* MOBILE — PERMITE VISUALIZAR OS 3 CARDS DA TELA INICIAL */
+@media (max-width: 540px) {
+  .chat-stage {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .welcome-content {
+    flex: 0 0 auto;
+    margin: 24px auto;
+    padding-top: 12px;
+    padding-bottom: 32px;
+  }
+
+  .profile-selection {
+    width: 100%;
+  }
+}
