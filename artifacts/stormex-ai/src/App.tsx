@@ -77,46 +77,108 @@ function getApiErrorMessage(error: unknown): string {
   return 'Não foi possível concluir a solicitação. Tente novamente.';
 }
 
-function EventCards() {
-  return (
-    <div className="event-cards message-event-cards">
-      <article className="internal-info-card event-card">
-        <div className="event-card-visual">
-          <Tornado size={34} />
-          <img src="/logo-stormex.svg" alt="STORMEX" />
-        </div>
-        <span className="internal-card-label">EVENTO STORMEX</span>
-        <h3>Storm Chat</h3>
-        <div className="internal-card-detail">
-          <CalendarDays size={16} />
-          <span>24 de outubro de 2027</span>
-        </div>
-        <div className="internal-card-detail">
-          <MapPin size={16} />
-          <span>Storm Chat</span>
-        </div>
-      </article>
+function EventFlipCard({
+  date,
+  location,
+}: {
+  date: string;
+  location: string;
+}) {
+  const [flipped, setFlipped] = useState(false);
 
-      <article className="internal-info-card event-card">
-        <div className="event-card-visual">
-          <Tornado size={34} />
-          <img src="/logo-stormex.svg" alt="STORMEX" />
+  return (
+    <article className={`stormex-flip-card ${flipped ? 'is-flipped' : ''}`}>
+      <div className="stormex-flip-inner">
+        <div className="stormex-flip-face stormex-flip-front">
+          <div className="stormex-flip-photo">
+            <img
+              src="/stormex-evento.png"
+              alt="Ambiente de evento corporativo de tecnologia"
+            />
+            <div className="stormex-flip-photo-overlay" />
+            <img
+              className="stormex-flip-logo"
+              src="/logo-stormex.svg"
+              alt="STORMEX"
+            />
+            <span className="stormex-flip-tag">EVENTO STORMEX</span>
+          </div>
+
+          <div className="stormex-flip-front-content">
+            <span className="stormex-flip-overline">
+              CONEXÕES • TECNOLOGIA • INOVAÇÃO
+            </span>
+            <h3>Storm Chat</h3>
+            <p>Um espaço para compartilhar ideias e conectar pessoas.</p>
+
+            <button
+              type="button"
+              className="stormex-flip-button"
+              onClick={() => setFlipped(true)}
+              aria-label={`Ver detalhes do evento Storm Chat de ${date}`}
+            >
+              SAIBA MAIS
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
         </div>
-        <span className="internal-card-label">EVENTO STORMEX</span>
-        <h3>Storm Chat</h3>
-        <div className="internal-card-detail">
-          <CalendarDays size={16} />
-          <span>8 de novembro de 2027</span>
+
+        <div className="stormex-flip-face stormex-flip-back">
+          <div className="stormex-flip-back-glow" />
+          <div className="stormex-flip-back-brand">
+            <img src="/logo-stormex.svg" alt="STORMEX" />
+            <span>DETALHES DO EVENTO</span>
+          </div>
+
+          <div className="stormex-flip-back-content">
+            <span className="stormex-flip-overline">EVENTO STORMEX</span>
+            <h3>Storm Chat</h3>
+
+            <div className="stormex-flip-detail">
+              <CalendarDays size={21} aria-hidden="true" />
+              <div>
+                <span>DATA</span>
+                <strong>{date}</strong>
+              </div>
+            </div>
+
+            <div className="stormex-flip-detail">
+              <MapPin size={21} aria-hidden="true" />
+              <div>
+                <span>LOCAL</span>
+                <strong>{location}</strong>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="stormex-flip-button stormex-flip-back-button"
+            onClick={() => setFlipped(false)}
+          >
+            <span aria-hidden="true">↶</span>
+            VOLTAR
+          </button>
         </div>
-        <div className="internal-card-detail">
-          <MapPin size={16} />
-          <span>Storm Chat</span>
-        </div>
-      </article>
-    </div>
+      </div>
+    </article>
   );
 }
 
+function EventCards() {
+  return (
+    <div className="event-cards message-event-cards">
+      <EventFlipCard
+        date="24 de outubro de 2027"
+        location="Storm Chat"
+      />
+      <EventFlipCard
+        date="8 de novembro de 2027"
+        location="Storm Chat"
+      />
+    </div>
+  );
+}
 function OffensiveCard({
   active,
   onActivate,

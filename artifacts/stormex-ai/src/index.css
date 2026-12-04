@@ -2440,3 +2440,300 @@ input:focus-visible {
     animation-duration: 1.8s !important;
   }
 }
+/* =========================================
+   STORMEX AI — EVENTOS COM VIRADA 3D
+========================================= */
+
+.event-cards.message-event-cards {
+  width: 100%;
+  max-width: 920px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 20px 0 12px;
+  perspective: 1500px;
+}
+
+.stormex-flip-card {
+  position: relative;
+  min-width: 0;
+  min-height: 390px;
+  perspective: 1500px;
+}
+
+.stormex-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  transform-style: preserve-3d;
+  transition: transform 850ms cubic-bezier(.2, .75, .2, 1);
+}
+
+.stormex-flip-card.is-flipped .stormex-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.stormex-flip-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(1, 164, 255, .42);
+  border-radius: 19px;
+  background: linear-gradient(145deg, #0b3970, #041a39 85%);
+  box-shadow:
+    0 18px 42px rgba(0, 10, 32, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .08);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.stormex-flip-front {
+  transform: rotateY(0deg);
+}
+
+.stormex-flip-back {
+  transform: rotateY(180deg);
+  padding: 24px;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse at 90% 10%, rgba(1, 164, 255, .22), transparent 42%),
+    linear-gradient(145deg, #0b3970, #04172f 90%);
+}
+
+.stormex-flip-photo {
+  position: relative;
+  height: 205px;
+  flex: 0 0 205px;
+  overflow: hidden;
+  background: #062653;
+}
+
+.stormex-flip-photo > img:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  transition: transform 700ms ease;
+}
+
+.stormex-flip-card:hover .stormex-flip-photo > img:first-child {
+  transform: scale(1.055);
+}
+
+.stormex-flip-photo-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(2, 18, 42, .48),
+    transparent 42%,
+    rgba(2, 18, 42, .25)
+  );
+  pointer-events: none;
+}
+
+.stormex-flip-logo {
+  position: absolute;
+  top: 17px;
+  left: 18px;
+  width: 91px;
+  height: 28px;
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .35));
+}
+
+.stormex-flip-tag {
+  position: absolute;
+  right: 15px;
+  bottom: 14px;
+  padding: 6px 9px;
+  color: #eaf8ff;
+  border: 1px solid rgba(194, 232, 255, .35);
+  border-radius: 30px;
+  background: rgba(3, 29, 61, .62);
+  backdrop-filter: blur(10px);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.stormex-flip-front-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 19px 21px 20px;
+}
+
+.stormex-flip-overline {
+  color: #66caff;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.stormex-flip-front-content h3,
+.stormex-flip-back-content h3 {
+  margin: 7px 0 6px;
+  color: #f3f9ff;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+
+.stormex-flip-front-content p {
+  margin: 0;
+  color: #a9c9e6;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.stormex-flip-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin-top: auto;
+  padding: 0 15px;
+  color: #fff;
+  border: 1px solid rgba(93, 199, 255, .55);
+  border-radius: 8px;
+  background: linear-gradient(110deg, #087dc5, #07539b);
+  box-shadow: 0 5px 18px rgba(1, 115, 205, .2);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.stormex-flip-button:hover {
+  transform: translateY(-2px);
+  border-color: #a3e3ff;
+  box-shadow: 0 8px 24px rgba(1, 164, 255, .3);
+}
+
+.stormex-flip-button:focus-visible {
+  outline: 2px solid #c2e8ff;
+  outline-offset: 4px;
+}
+
+.stormex-flip-back-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid rgba(194, 232, 255, .16);
+}
+
+.stormex-flip-back-brand img {
+  width: 91px;
+  max-height: 30px;
+  object-fit: contain;
+}
+
+.stormex-flip-back-brand span {
+  color: #8acfff;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.stormex-flip-back-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 15px 0;
+}
+
+.stormex-flip-back-content h3 {
+  margin: -10px 0 3px;
+  font-size: 27px;
+}
+
+.stormex-flip-detail {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.stormex-flip-detail > svg {
+  flex: 0 0 auto;
+  color: #42bfff;
+  filter: drop-shadow(0 0 8px rgba(1, 164, 255, .35));
+}
+
+.stormex-flip-detail div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stormex-flip-detail span {
+  color: #80b8df;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.stormex-flip-detail strong {
+  color: #f0f8ff;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.stormex-flip-back-button {
+  align-self: flex-start;
+  min-width: 105px;
+  background: rgba(1, 164, 255, .1);
+}
+
+.stormex-flip-back-glow {
+  position: absolute;
+  top: 90px;
+  right: -80px;
+  width: 220px;
+  height: 220px;
+  border: 1px solid rgba(1, 164, 255, .18);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 22px rgba(1, 164, 255, .035),
+    0 0 0 46px rgba(1, 164, 255, .025);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .event-cards.message-event-cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .stormex-flip-card,
+  .stormex-flip-inner {
+    min-height: 370px;
+    height: 370px;
+  }
+
+  .stormex-flip-photo {
+    height: 190px;
+    flex-basis: 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stormex-flip-inner {
+    transition-duration: .01ms;
+  }
+
+  .stormex-flip-photo > img:first-child {
+    transition-duration: .01ms;
+  }
+}
