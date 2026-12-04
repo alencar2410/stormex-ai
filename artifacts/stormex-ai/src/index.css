@@ -3780,3 +3780,219 @@ body {
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
 }
+/* =========================================
+   STORMEX AI — CONTRASTE E LIQUID GLASS FINAL
+========================================= */
+
+/* FUNDO: BORDAS CLARAS E AZUL MAIS FORTE NO CENTRO */
+.stormex-shell {
+  background:
+    radial-gradient(
+      ellipse at 52% 42%,
+      rgba(1, 164, 255, 0.34) 0%,
+      rgba(1, 132, 220, 0.20) 28%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse at 5% 5%,
+      rgba(255, 255, 255, 0.98) 0%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgba(194, 232, 255, 0.72) 0%,
+      transparent 45%
+    ),
+    linear-gradient(
+      135deg,
+      #ffffff 0%,
+      #f5fbff 30%,
+      #d9efff 68%,
+      #ffffff 100%
+    ) !important;
+}
+
+.main-workspace {
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      rgba(1, 164, 255, 0.22),
+      transparent 65%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.94),
+      rgba(226, 243, 255, 0.78)
+    ) !important;
+}
+
+.chat-stage,
+.conversation-view,
+.message-list {
+  background: transparent !important;
+}
+
+/* CARTÕES COM VIDRO */
+.internal-info-card,
+.profile-choice-card {
+  backdrop-filter: blur(24px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    0 14px 38px rgba(5, 38, 89, 0.10),
+    0 0 22px rgba(1, 164, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* EVENTOS: CONTRASTE EM TODAS AS FACES */
+.stormex-flip-face {
+  color: #ffffff !important;
+  background:
+    radial-gradient(
+      ellipse at 80% 5%,
+      rgba(1, 164, 255, 0.30),
+      transparent 48%
+    ),
+    linear-gradient(145deg, #0b3970 0%, #041a39 88%) !important;
+  border-color: rgba(116, 210, 255, 0.58) !important;
+  box-shadow:
+    0 20px 48px rgba(0, 20, 55, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+.stormex-flip-front-content h3,
+.stormex-flip-back-content h3 {
+  color: #ffffff !important;
+}
+
+.stormex-flip-front-content p,
+.stormex-flip-detail strong {
+  color: #eaf7ff !important;
+}
+
+.stormex-flip-overline,
+.stormex-flip-back-brand span,
+.stormex-flip-detail span {
+  color: #a9e2ff !important;
+}
+
+.stormex-flip-tag {
+  color: #ffffff !important;
+  background: rgba(2, 25, 55, 0.82) !important;
+  border-color: rgba(194, 232, 255, 0.55) !important;
+}
+
+.stormex-flip-button {
+  color: #ffffff !important;
+}
+
+/* FURAÇÃOZINHO: CARTÃO PRINCIPAL CLARO */
+.offensive-card {
+  color: #052659 !important;
+  background:
+    radial-gradient(
+      ellipse at 95% 0%,
+      rgba(1, 164, 255, 0.16),
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.96),
+      rgba(225, 243, 255, 0.88)
+    ) !important;
+  border: 1px solid rgba(1, 132, 220, 0.25) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+}
+
+/* TÍTULO E IDENTIFICAÇÃO */
+.offensive-card .internal-card-label {
+  color: #087bc1 !important;
+}
+
+.offensive-card .offensive-card-top h3 {
+  color: #052659 !important;
+}
+
+.offensive-card .offensive-description {
+  color: #365675 !important;
+}
+
+/* MINI CARDS: FUNDO DE VIDRO CLARO E TEXTO ESCURO */
+.offensive-card .offensive-rule {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(1, 132, 220, 0.18) !important;
+  box-shadow:
+    0 5px 15px rgba(5, 38, 89, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.offensive-card .offensive-rule p {
+  color: #365675 !important;
+}
+
+.offensive-card .offensive-rule strong {
+  color: #052659 !important;
+}
+
+.offensive-card .offensive-rule-icon {
+  color: #087bc1 !important;
+  background: #e1f3ff !important;
+}
+
+/* STATUS DA OFENSIVA */
+.offensive-card .offensive-status {
+  color: #365675 !important;
+}
+
+.offensive-card .offensive-status-active {
+  color: #087849 !important;
+}
+
+/* AVISO */
+.offensive-card .offensive-warning {
+  color: #244d75 !important;
+  background: rgba(1, 164, 255, 0.08) !important;
+}
+
+/* ÁREA DE PARTICIPAÇÃO: CONTINUA CLARA */
+.offensive-card .offensive-action-area {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(1, 132, 220, 0.20) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.offensive-card .offensive-feedback {
+  color: #365675 !important;
+}
+
+.offensive-card .offensive-feedback-copy strong {
+  color: #126c48 !important;
+}
+
+.offensive-card .offensive-feedback-copy small {
+  color: #416b5a !important;
+}
+
+.offensive-card .offensive-streak {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+.offensive-card .offensive-streak-label strong {
+  color: #052659 !important;
+}
+
+.offensive-card .offensive-streak-label small {
+  color: #52708e !important;
+}
+
+/* CABEÇALHO TRANSLÚCIDO */
+.topbar {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-bottom: 1px solid rgba(1, 132, 220, 0.18) !important;
+  backdrop-filter: blur(24px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+}
