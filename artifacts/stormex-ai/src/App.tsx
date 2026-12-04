@@ -352,7 +352,6 @@ function MessageItem({
 
   const mentionsOffensive =
     isAssistant &&
-    profile === 'internal' &&
     /furac[aã]ozinho|ofensiva/i.test(content);
 
   return (

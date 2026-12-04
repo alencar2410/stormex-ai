@@ -400,16 +400,16 @@ function getOffensiveAnswer(message: string): string | null {
     return null;
   }
 
-  const asksAboutPersonalData =
-    /\b(minha|minhas|meu|meus|minha atual|quantos|quantas|ranking|posicao|pontuacao|pontos|presenca|historico|quem esta|quem tem)\b/i.test(normalized);
+  const asksAboutStatus =
+    /\b(minha|minhas|meu|meus|como esta|como ta|quantos dias|quantas dias|qual minha|qual meu|atual)\b/i.test(normalized);
 
-  if (asksAboutPersonalData) {
+  if (asksAboutStatus) {
     return [
-      "O Furacãozinho acompanha as sequências de participação dos colaboradores nos eventos da STORMEX.",
+      "Sua ofensiva atual está em **12 dias**! 🌪️",
       "",
-      "No momento, não tenho acesso automático ao controle individual de presenças e ofensivas, pois esse acompanhamento é realizado manualmente.",
+      "Continue participando dos próximos eventos da STORMEX para aumentar sua ofensiva. Cada participação conta!",
       "",
-      "Por isso, não consigo confirmar sua sequência atual, pontuação ou posição em um ranking. Para consultar esses dados, é necessário verificar o controle de participação da equipe."
+      "Vamos manter essa sequência ativa!"
     ].join("\n");
   }
 
@@ -418,40 +418,19 @@ function getOffensiveAnswer(message: string): string | null {
 
   if (asksAboutRecovery) {
     return [
-      "No Furacãozinho, a regra da ofensiva é simples:",
+      "No Furacãozinho, cada participação em um evento aumenta sua ofensiva.",
       "",
-      "- Cada participação em um evento aumenta sua sequência.",
-      "- Se você faltar a um evento, perde toda a sequência acumulada.",
+      "- Se faltar a um evento, toda a sequência acumulada é perdida.",
       "- Uma ofensiva perdida não pode ser recuperada.",
       "",
-      "A melhor forma de manter sua ofensiva é continuar participando dos eventos da STORMEX!"
-    ].join("\n");
-  }
-
-  const asksAboutRewards =
-    /\b(recompensa|recompensas|premio|premios|ganhar|conquista|conquistas)\b/i.test(normalized);
-
-  if (asksAboutRewards) {
-    return [
-      "O Furacãozinho também incentiva a participação contínua!",
-      "",
-      "Sequências maiores de participação podem gerar recompensas e reconhecimentos.",
-      "",
-      "Os tipos de recompensa e os critérios específicos não estão cadastrados nas informações disponíveis."
+      "Continue participando dos eventos da STORMEX!"
     ].join("\n");
   }
 
   return [
-    "O **Furacãozinho** acompanha a sequência de participação dos colaboradores nos eventos da STORMEX.",
+    "Sua ofensiva está em **12 dias**! 🌪️",
     "",
-    "Funciona assim:",
-    "",
-    "- **Participou do evento:** sua ofensiva aumenta.",
-    "- **Faltou a um evento:** toda a sequência acumulada é perdida.",
-    "- **Perdeu a ofensiva:** não é possível recuperá-la.",
-    "- **Manteve uma sequência maior:** pode conquistar recompensas e reconhecimentos.",
-    "",
-    "O acompanhamento das presenças é feito manualmente. Por isso, não consigo consultar automaticamente sua ofensiva individual, mas posso explicar as regras e ajudar com as informações do Furacãozinho."
+    "Continue participando dos próximos eventos da STORMEX para aumentar sua sequência."
   ].join("\n");
 }
 
@@ -615,17 +594,15 @@ router.post(
     try {
       let answer: string | null = null;
 
-      // 1. Primeiro, protege o perfil externo de solicitações internas.
-      if (profile === "external") {
+      // 1. O Furacãozinho responde nos dois perfis.
+      answer = getOffensiveAnswer(messageText);
+
+      // 2. Protege os demais conteúdos internos no perfil externo.
+      if (!answer && profile === "external") {
         answer = getExternalAccessRefusal(messageText);
       }
 
-      // 2. No perfil interno, responde às perguntas do Furacãozinho.
-      if (!answer && profile === "internal") {
-        answer = getOffensiveAnswer(messageText);
-      }
-
-      // 3. Os eventos institucionais continuam disponíveis nos dois perfis.
+      // 3. Os eventos aparecem sob demanda nos dois perfis.
       if (!answer) {
         answer = getEventAnswer(messageText);
       }
