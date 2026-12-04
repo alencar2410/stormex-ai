@@ -369,7 +369,7 @@ function MessageItem({
 
       <div className="message-body">
         <div className="message-author">
-          {isAssistant ? 'STORMEX AI' : 'Você'}
+          {isAssistant ? 'Estelar' : 'Você'}
         </div>
 
         {isAssistant ? (
@@ -647,7 +647,7 @@ function Home() {
           </div>
 
           <div className="sidebar-footer">
-            <span>STORMEX AI</span>
+            <span>Estelar</span>
             <span className="footer-version">WORKSPACE</span>
           </div>
         </div>
@@ -667,7 +667,7 @@ function Home() {
             </button>
 
             <div className="topbar-context">
-              <span className="context-kicker">STORMEX AI</span>
+              <span className="context-kicker">Estelar</span>
               <span className="context-divider">/</span>
               <span className="context-current">
                 {activeConversation?.title ?? 'Nova conversa'}
@@ -727,7 +727,7 @@ function Home() {
                       <span className="eyebrow">ESPAÇO DO COLABORADOR</span>
                       <h1>Que bom ter você por aqui! 💙</h1>
                       <p>
-                        Sou a STORMEX AI e estou aqui para ajudar no seu dia a dia
+                        Sou a Estelar, assistente virtual da STORMEX, e estou aqui para ajudar no seu dia a dia
                         na STORMEX. Confira os próximos eventos e acompanhe seu
                         engajamento!
                       </p>
@@ -761,7 +761,7 @@ function Home() {
                     </section>
 
                     <p className="internal-dashboard-footer">
-                      Tem dúvidas? Converse com a STORMEX AI sobre metas,
+                      Tem dúvidas? Converse com a Estelar sobre metas,
                       eventos, campanhas e iniciativas internas.
                     </p>
                   </div>
@@ -774,7 +774,7 @@ function Home() {
                     <span className="eyebrow">ESPAÇO DO CLIENTE E VISITANTE</span>
                     <h1>Seja muito bem-vindo à STORMEX!</h1>
                     <p>
-                      Sou a STORMEX AI e posso apresentar nossa empresa,
+                      Sou a Estelar, assistente virtual da STORMEX, e posso apresentar nossa empresa,
                       nossas soluções e nossas áreas de atuação em tecnologia.
                       O que gostaria de conhecer?
                     </p>
@@ -819,7 +819,7 @@ function Home() {
                         </div>
 
                         <div className="message-body">
-                          <div className="message-author">STORMEX AI</div>
+                          <div className="message-author">Estelar</div>
                           <p className="message-waiting">
                             <LoaderCircle size={15} className="spin" />
                             Consultando a API...
@@ -853,7 +853,7 @@ function Home() {
                   <br />
                   <span>pensar juntos?</span>
                 </h1>
-                <p>Antes de começar, conte para a STORMEX AI quem está por aqui.</p>
+                <p>Antes de começar, conte para a Estelar quem está por aqui.</p>
               </div>
 
               <div className="profile-selection">
