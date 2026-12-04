@@ -2972,3 +2972,387 @@ input:focus-visible {
     animation: none;
   }
 }
+
+/* =========================================
+   STORMEX AI — ANIMAÇÕES E CLAREZA VISUAL
+   ADIÇÃO COMPLEMENTAR
+========================================= */
+
+/* Furacãozinho: salto suave ao passar o mouse */
+.offensive-card {
+  background: linear-gradient(145deg, #ffffff 0%, #f5fbff 100%);
+  border: 1px solid rgba(1, 164, 255, 0.16);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.offensive-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(1, 164, 255, 0.48);
+  box-shadow: 0 14px 32px rgba(5, 38, 89, 0.10);
+}
+
+/* Ícone do Furacãozinho */
+.offensive-icon {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.offensive-card:hover .offensive-icon {
+  transform: translateY(-3px) rotate(-5deg);
+  box-shadow: 0 8px 20px rgba(1, 164, 255, 0.20);
+}
+
+/* Brilho sutil no botão */
+.offensive-update-button {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.offensive-update-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(1, 164, 255, 0.25);
+}
+
+/* Entrada suave dos cards */
+@keyframes stormex-card-entry {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.offensive-card {
+  animation: stormex-card-entry 0.55s ease both;
+}
+
+/* Respeita usuários que preferem menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .offensive-card,
+  .offensive-icon,
+  .offensive-update-button {
+    animation: none;
+    transition: none;
+  }
+
+  .offensive-card:hover,
+  .offensive-card:hover .offensive-icon,
+  .offensive-update-button:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* =========================================
+   STORMEX AI — ACABAMENTO PREMIUM
+   CAMADA ADICIONAL — NÃO SUBSTITUIR O CSS
+========================================= */
+
+/* 1. Superfícies mais claras */
+.internal-info-card,
+.internal-event-card,
+.offensive-card {
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f7fbff 65%,
+    #eef8ff 100%
+  );
+}
+
+/* 2. Brilho delicado nas bordas */
+.internal-info-card,
+.internal-event-card {
+  border-color: rgba(1, 164, 255, 0.16);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.internal-info-card:hover,
+.internal-event-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(1, 164, 255, 0.42);
+  box-shadow: 0 12px 28px rgba(5, 38, 89, 0.09);
+}
+
+/* 3. Ícones com movimento suave */
+.internal-info-card svg,
+.internal-event-card svg {
+  transition: transform 0.3s ease;
+}
+
+.internal-info-card:hover svg,
+.internal-event-card:hover svg {
+  transform: scale(1.08);
+}
+
+/* 4. Botões com brilho ao interagir */
+button {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* 5. Animação de entrada */
+@keyframes stormex-soft-appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.internal-info-card,
+.internal-event-card {
+  animation: stormex-soft-appear 0.45s ease both;
+}
+
+/* 6. Pequeno brilho azul para elementos destacados */
+@keyframes stormex-blue-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(1, 164, 255, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 16px rgba(1, 164, 255, 0.16);
+  }
+}
+
+.offensive-icon-active {
+  animation: stormex-blue-glow 2.5s ease-in-out infinite;
+}
+
+/* 7. Logo com brilho suave ao passar o mouse */
+.sidebar img,
+header img {
+  transition:
+    filter 0.3s ease,
+    transform 0.3s ease;
+}
+
+.sidebar img:hover,
+header img:hover {
+  filter: drop-shadow(0 0 7px rgba(1, 164, 255, 0.35));
+}
+
+/* 8. Preferência por movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  .internal-info-card,
+  .internal-event-card,
+  .offensive-icon-active {
+    animation: none;
+  }
+
+  .internal-info-card:hover,
+  .internal-event-card:hover,
+  button:active:not(:disabled) {
+    transform: none;
+  }
+
+  button,
+  .internal-info-card,
+  .internal-event-card,
+  .internal-info-card svg,
+  .internal-event-card svg {
+    transition: none;
+  }
+}
+
+/* =========================================
+   STORMEX AI — 3 TOQUES FINAIS
+   FUNDO + CARREGAMENTO + CHAT
+   SOMENTE ADIÇÃO
+========================================= */
+
+/* 1. Fundo com gradiente suave */
+body {
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #f8fcff 48%,
+    #edf8ff 100%
+  );
+  background-attachment: fixed;
+}
+
+/* Superfícies com aparência mais leve */
+.internal-info-card,
+.internal-event-card,
+.offensive-card {
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f8fcff 100%
+  );
+}
+
+/* 2. Animação personalizada de carregamento */
+@keyframes stormex-tornado-loading {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(180deg) scale(1.12);
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* Aplicar ao ícone de carregamento existente */
+.tornado-loading svg,
+.stormex-loading svg {
+  animation: stormex-tornado-loading 1.3s ease-in-out infinite;
+  color: #01a4ff;
+}
+
+/* 3. Entrada suave das mensagens */
+@keyframes stormex-message-entry {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Classes comuns de mensagens */
+.chat-message,
+.message-item,
+.chat-bubble {
+  animation: stormex-message-entry 0.35s ease both;
+}
+
+/* Respeitar preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .tornado-loading svg,
+  .stormex-loading svg,
+  .chat-message,
+  .message-item,
+  .chat-bubble {
+    animation: none;
+  }
+}
+
+/* =========================================
+   STORMEX AI — AJUSTE FINAL DOS 3 EFEITOS
+   SELETORES CONFERIDOS NO APP.TSX
+========================================= */
+
+/* 1. FUNDO MAIS CLARO */
+.stormex-shell {
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #f8fcff 55%,
+    #edf8ff 100%
+  );
+}
+
+.main-workspace {
+  background: linear-gradient(
+    160deg,
+    #ffffff 0%,
+    #f9fcff 65%,
+    #f1f9ff 100%
+  );
+}
+
+.chat-stage {
+  background: transparent;
+}
+
+/* 2. FURACÃOZINHO NO CARREGAMENTO */
+.message-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #52718f;
+}
+
+.message-waiting svg {
+  color: #01a4ff;
+  animation: stormex-loading-tornado 1.2s linear infinite;
+}
+
+@keyframes stormex-loading-tornado {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(180deg) scale(1.15);
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* 3. ENTRADA SUAVE DAS MENSAGENS */
+.message-row {
+  animation: stormex-message-appear 0.38s ease both;
+}
+
+@keyframes stormex-message-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 4. LOGO COM BRILHO SUTIL */
+.brand-logo {
+  transition:
+    filter 0.35s ease,
+    transform 0.35s ease;
+}
+
+.brand-logo:hover {
+  filter: drop-shadow(0 0 8px rgba(1, 164, 255, 0.4));
+  transform: scale(1.035);
+}
+
+/* 5. ACESSIBILIDADE */
+@media (prefers-reduced-motion: reduce) {
+  .message-row,
+  .message-waiting svg {
+    animation: none;
+  }
+
+  .brand-logo {
+    transition: none;
+  }
+}
