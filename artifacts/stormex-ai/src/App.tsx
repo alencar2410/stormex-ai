@@ -1,5 +1,6 @@
 
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -26,11 +27,17 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import {
+  Activity,
+  ArrowLeft,
+  BarChart3,
   Bot,
+  BriefcaseBusiness,
   CalendarDays,
   ChevronDown,
   Info,
   LoaderCircle,
+  LockKeyhole,
+  LogOut,
   MapPin,
   Menu,
   MessageSquareText,
@@ -38,12 +45,12 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
-  Trophy,
-  X,
-  Users,
-  BriefcaseBusiness,
-  Tornado,
   Target,
+  Tornado,
+  Trophy,
+  TrendingUp,
+  Users,
+  X,
 } from 'lucide-react';
 import {
   Route,
@@ -59,7 +66,6 @@ type Profile = 'internal' | 'external';
 function getApiErrorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'data' in error) {
     const data = (error as { data?: unknown }).data;
-
     if (
       data &&
       typeof data === 'object' &&
@@ -77,6 +83,10 @@ function getApiErrorMessage(error: unknown): string {
   return 'Não foi possível concluir a solicitação. Tente novamente.';
 }
 
+// ==========================================
+// EVENTOS
+// ==========================================
+
 function EventFlipCard({
   date,
   location,
@@ -91,34 +101,22 @@ function EventFlipCard({
       <div className="stormex-flip-inner">
         <div className="stormex-flip-face stormex-flip-front">
           <div className="stormex-flip-photo">
-            <img
-              src="/stormex-evento.png"
-              alt="Ambiente de evento corporativo de tecnologia"
-            />
+            <img src="/stormex-evento.png" alt="Evento corporativo STORMEX" />
             <div className="stormex-flip-photo-overlay" />
-            <img
-              className="stormex-flip-logo"
-              src="/logo-stormex.svg"
-              alt="STORMEX"
-            />
+            <img className="stormex-flip-logo" src="/logo-stormex.svg" alt="STORMEX" />
             <span className="stormex-flip-tag">EVENTO STORMEX</span>
           </div>
 
           <div className="stormex-flip-front-content">
-            <span className="stormex-flip-overline">
-              CONEXÕES • TECNOLOGIA • INOVAÇÃO
-            </span>
+            <span className="stormex-flip-overline">CONEXÕES • TECNOLOGIA • INOVAÇÃO</span>
             <h3>Storm Chat</h3>
             <p>Um espaço para compartilhar ideias e conectar pessoas.</p>
-
             <button
               type="button"
               className="stormex-flip-button"
               onClick={() => setFlipped(true)}
-              aria-label={`Ver detalhes do evento Storm Chat de ${date}`}
             >
-              SAIBA MAIS
-              <span aria-hidden="true">↗</span>
+              SAIBA MAIS <span>↗</span>
             </button>
           </div>
         </div>
@@ -129,35 +127,24 @@ function EventFlipCard({
             <img src="/logo-stormex.svg" alt="STORMEX" />
             <span>DETALHES DO EVENTO</span>
           </div>
-
           <div className="stormex-flip-back-content">
             <span className="stormex-flip-overline">EVENTO STORMEX</span>
             <h3>Storm Chat</h3>
-
             <div className="stormex-flip-detail">
-              <CalendarDays size={21} aria-hidden="true" />
-              <div>
-                <span>DATA</span>
-                <strong>{date}</strong>
-              </div>
+              <CalendarDays size={21} />
+              <div><span>DATA</span><strong>{date}</strong></div>
             </div>
-
             <div className="stormex-flip-detail">
-              <MapPin size={21} aria-hidden="true" />
-              <div>
-                <span>LOCAL</span>
-                <strong>{location}</strong>
-              </div>
+              <MapPin size={21} />
+              <div><span>LOCAL</span><strong>{location}</strong></div>
             </div>
           </div>
-
           <button
             type="button"
             className="stormex-flip-button stormex-flip-back-button"
             onClick={() => setFlipped(false)}
           >
-            <span aria-hidden="true">↶</span>
-            VOLTAR
+            <span>↶</span> VOLTAR
           </button>
         </div>
       </div>
@@ -168,17 +155,15 @@ function EventFlipCard({
 function EventCards() {
   return (
     <div className="event-cards message-event-cards">
-      <EventFlipCard
-        date="24 de outubro de 2027"
-        location="Storm Chat"
-      />
-      <EventFlipCard
-        date="8 de novembro de 2027"
-        location="Storm Chat"
-      />
+      <EventFlipCard date="24 de outubro de 2027" location="Storm Chat" />
+      <EventFlipCard date="8 de novembro de 2027" location="Storm Chat" />
     </div>
   );
 }
+
+// ==========================================
+// FURACÃOZINHO
+// ==========================================
 
 function OffensiveCard({
   active,
@@ -188,20 +173,11 @@ function OffensiveCard({
   onActivate: () => void;
 }) {
   return (
-    <article
-      className={`internal-info-card offensive-card ${active ? 'offensive-active' : ''}`}
-    >
+    <article className={`internal-info-card offensive-card ${active ? 'offensive-active' : ''}`}>
       <div className="offensive-card-top">
-        <div
-          className={`offensive-icon ${active ? 'offensive-icon-active' : 'offensive-icon-inactive'}`}
-          aria-label={active ? 'Furacãozinho ativado' : 'Furacãozinho inativo'}
-        >
-          <Tornado
-            size={30}
-            className={active ? 'offensive-tornado-spin' : ''}
-          />
+        <div className={`offensive-icon ${active ? 'offensive-icon-active' : 'offensive-icon-inactive'}`}>
+          <Tornado size={30} className={active ? 'offensive-tornado-spin' : ''} />
         </div>
-
         <div className="offensive-heading-copy">
           <span className="internal-card-label">FURACÃOZINHO STORMEX</span>
           <h3>Movimente sua jornada!</h3>
@@ -220,45 +196,24 @@ function OffensiveCard({
 
       <div className="offensive-rules">
         <div className="offensive-rule">
-          <span className="offensive-rule-icon">
-            <Target size={19} />
-          </span>
-          <p>
-            <strong>Conclua suas metas</strong>
-            Avance nos seus objetivos e acompanhe suas conquistas.
-          </p>
+          <span className="offensive-rule-icon"><Target size={19} /></span>
+          <p><strong>Conclua suas metas</strong>Avance nos seus objetivos e acompanhe suas conquistas.</p>
         </div>
-
         <div className="offensive-rule">
-          <span className="offensive-rule-icon">
-            <CalendarDays size={19} />
-          </span>
-          <p>
-            <strong>Participe dos eventos internos</strong>
-            Esteja presente nas atividades e iniciativas da STORMEX.
-          </p>
+          <span className="offensive-rule-icon"><CalendarDays size={19} /></span>
+          <p><strong>Participe dos eventos internos</strong>Esteja presente nas atividades e iniciativas da STORMEX.</p>
         </div>
-
         <div className="offensive-rule">
-          <span className="offensive-rule-icon">
-            <Trophy size={19} />
-          </span>
-          <p>
-            <strong>Conquiste engajamento</strong>
-            Mantenha sua participação e conquiste reconhecimentos.
-          </p>
+          <span className="offensive-rule-icon"><Trophy size={19} /></span>
+          <p><strong>Conquiste engajamento</strong>Mantenha sua participação e conquiste reconhecimentos.</p>
         </div>
       </div>
 
-      <div
-        className={`offensive-action-area ${active ? 'offensive-action-area-active' : ''}`}
-      >
+      <div className={`offensive-action-area ${active ? 'offensive-action-area-active' : ''}`}>
         <div className="offensive-feedback" aria-live="polite">
           {active ? (
             <>
-              <span className="offensive-feedback-icon">
-                <ShieldCheck size={19} />
-              </span>
+              <span className="offensive-feedback-icon"><ShieldCheck size={19} /></span>
               <span className="offensive-feedback-copy">
                 <strong>Ofensiva ativada!</strong>
                 <small>Você engajou essa semana. Parabéns!</small>
@@ -266,30 +221,18 @@ function OffensiveCard({
             </>
           ) : (
             <>
-              <span className="offensive-feedback-info">
-                <Info size={19} />
-              </span>
-              <span>
-                Sua participação faz a diferença. Mantenha sua ofensiva ativa!
-              </span>
+              <span className="offensive-feedback-info"><Info size={19} /></span>
+              <span>Sua participação faz a diferença. Mantenha sua ofensiva ativa!</span>
             </>
           )}
         </div>
 
         {active && (
-          <div className="offensive-streak" aria-label="12 dias de ofensiva demonstrativos">
-            <span className="offensive-streak-icon">
-              <Tornado
-                size={29}
-                className="offensive-tornado-spin"
-              />
-            </span>
-
+          <div className="offensive-streak" aria-label="12 dias demonstrativos">
+            <span className="offensive-streak-icon"><Tornado size={29} className="offensive-tornado-spin" /></span>
             <strong className="offensive-streak-number">12</strong>
-
             <span className="offensive-streak-label">
-              <strong>dias de ofensiva</strong>
-              <small>Continue assim!</small>
+              <strong>dias de ofensiva</strong><small>Continue assim!</small>
             </span>
           </div>
         )}
@@ -301,35 +244,309 @@ function OffensiveCard({
           disabled={active}
           aria-pressed={active}
         >
-          {active ? (
-            <>
-              <ShieldCheck size={19} />
-              Ofensiva atualizada
-            </>
-          ) : (
-            <>
-              <Tornado size={20} />
-              Atualizar ofensiva
-            </>
-          )}
+          {active ? <><ShieldCheck size={19} /> Ofensiva atualizada</> : <><Tornado size={20} /> Atualizar ofensiva</>}
         </button>
       </div>
     </article>
   );
 }
 
+// ==========================================
+// ÁREA EXECUTIVA
+// ==========================================
+
+function ExecutiveArea({ onBack }: { onBack: () => void }) {
+  const [authenticated, setAuthenticated] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetch('/api/executive/session', { credentials: 'same-origin' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Não foi possível verificar a sessão.');
+        return response.json();
+      })
+      .then((data) => setAuthenticated(data.authenticated === true))
+      .catch(() => setError('Não foi possível verificar o acesso. Tente novamente.'))
+      .finally(() => setChecking(false));
+  }, []);
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch('/api/executive/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Não foi possível entrar.');
+      }
+
+      setAuthenticated(data.authenticated === true);
+      setPassword('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao entrar.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await fetch('/api/executive/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+    } finally {
+      setAuthenticated(false);
+      setUsername('');
+      setPassword('');
+      onBack();
+    }
+  }
+
+  const navy = '#052659';
+  const blue = '#01A4FF';
+  const muted = '#64748b';
+
+  if (checking) {
+    return (
+      <div className="executive-loading">
+        <LoaderCircle className="spin" size={26} />
+        <p>Verificando acesso executivo...</p>
+      </div>
+    );
+  }
+
+  if (!authenticated) {
+    return (
+      <main className="executive-login-page">
+        <form className="executive-login-card" onSubmit={handleLogin}>
+          <img src="/logo-stormex.svg" alt="STORMEX" className="executive-logo" />
+          <div className="executive-login-icon"><LockKeyhole size={27} /></div>
+          <span className="executive-eyebrow">ACESSO RESTRITO</span>
+          <h1>Área Executiva</h1>
+          <p className="executive-login-description">
+            Entre com suas credenciais de gestão para acessar o painel estratégico da STORMEX.
+          </p>
+
+          <label htmlFor="executive-username">Usuário ou e-mail</label>
+          <input
+            id="executive-username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
+            required
+          />
+
+          <label htmlFor="executive-password">Senha</label>
+          <input
+            id="executive-password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            required
+          />
+
+          {error && <p className="executive-error" role="alert">{error}</p>}
+
+          <button className="executive-login-button" type="submit" disabled={loading}>
+            {loading ? 'Verificando...' : 'Entrar na Área Executiva'}
+          </button>
+
+          <button className="executive-back-button" type="button" onClick={onBack}>
+            <ArrowLeft size={15} /> Voltar
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  const metrics = [
+    { title: 'Colaboradores', value: '53', detail: 'Equipe STORMEX', icon: Users },
+    { title: 'Engajamento', value: '84%', detail: 'Indicador ilustrativo', icon: Activity },
+    { title: 'Presença em eventos', value: '91%', detail: 'Indicador ilustrativo', icon: CalendarDays },
+    { title: 'Integração', value: 'Alta', detail: 'Indicador ilustrativo', icon: TrendingUp },
+  ];
+
+  const initiatives = [
+    { title: 'Comunicação interna', description: 'Comunicados e informações mais acessíveis para toda a equipe.', icon: MessageSquareText },
+    { title: 'Furacãozinho', description: 'Gamificação de metas, entregas e participação nas iniciativas.', icon: Tornado },
+    { title: 'Eventos STORMEX', description: 'Acompanhamento de inscrições, presença e desistências.', icon: CalendarDays },
+    { title: 'Dia da Família', description: 'Fortalecimento dos vínculos entre pessoas e empresa.', icon: Users },
+  ];
+
+  const bars = [
+    { label: 'Comunicação', value: 88 },
+    { label: 'Participação', value: 76 },
+    { label: 'Integração', value: 82 },
+    { label: 'Engajamento', value: 84 },
+  ];
+
+  return (
+    <main className="executive-dashboard">
+      <header className="executive-header">
+        <div>
+          <img src="/logo-stormex.svg" alt="STORMEX" className="executive-logo-dashboard" />
+          <span className="executive-header-caption">PAINEL ESTRATÉGICO • GESTÃO</span>
+        </div>
+        <button className="executive-logout" type="button" onClick={() => void handleLogout()}>
+          <LogOut size={16} /> Sair
+        </button>
+      </header>
+
+      <section className="executive-welcome">
+        <span className="executive-eyebrow">VISÃO GERAL</span>
+        <h1>Inteligência para evoluir.</h1>
+        <p>
+          Um panorama das iniciativas de comunicação, engajamento e relacionamento da STORMEX.
+        </p>
+      </section>
+
+      <div className="executive-simulation-warning">
+        <strong>SIMULAÇÃO — DADOS ILUSTRATIVOS.</strong> Os percentuais e indicadores deste painel
+        são exemplos visuais, não resultados medidos da STORMEX. Substitua-os por dados reais antes
+        de tomar decisões.
+      </div>
+
+      <section className="executive-metrics">
+        {metrics.map((metric) => {
+          const Icon = metric.icon;
+          return (
+            <article className="executive-metric" key={metric.title}>
+              <div className="executive-metric-top">
+                <span>{metric.title}</span>
+                <Icon size={20} />
+              </div>
+              <strong>{metric.value}</strong>
+              <small>{metric.detail}</small>
+            </article>
+          );
+        })}
+      </section>
+
+      <section className="executive-section">
+        <div className="executive-section-heading">
+          <div>
+            <span className="executive-eyebrow">ACOMPANHAMENTO</span>
+            <h2>Indicadores de evolução</h2>
+          </div>
+          <BarChart3 size={24} />
+        </div>
+
+        <article className="executive-panel">
+          <div className="executive-chart-heading">
+            <div>
+              <strong>Panorama das iniciativas</strong>
+              <span>Valores ilustrativos para demonstração</span>
+            </div>
+            <span className="executive-demo-tag">SIMULAÇÃO</span>
+          </div>
+          <div className="executive-bars">
+            {bars.map((bar) => (
+              <div className="executive-bar-row" key={bar.label}>
+                <div className="executive-bar-label">
+                  <span>{bar.label}</span><strong>{bar.value}%</strong>
+                </div>
+                <div className="executive-bar-track">
+                  <div className="executive-bar-fill" style={{ width: `${bar.value}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </article>
+      </section>
+
+      <section className="executive-section">
+        <div className="executive-section-heading">
+          <div>
+            <span className="executive-eyebrow">FRENTES DE ATUAÇÃO</span>
+            <h2>Iniciativas estratégicas</h2>
+          </div>
+          <Target size={24} />
+        </div>
+
+        <div className="executive-initiatives">
+          {initiatives.map((initiative) => {
+            const Icon = initiative.icon;
+            return (
+              <article className="executive-initiative" key={initiative.title}>
+                <div className="executive-initiative-icon"><Icon size={22} /></div>
+                <h3>{initiative.title}</h3>
+                <p>{initiative.description}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="executive-section">
+        <div className="executive-section-heading">
+          <div>
+            <span className="executive-eyebrow">TRANSFORMAÇÃO</span>
+            <h2>Da comunicação à participação</h2>
+          </div>
+          <TrendingUp size={24} />
+        </div>
+
+        <div className="executive-comparison">
+          <article>
+            <span className="executive-comparison-label">CENÁRIO ANTERIOR</span>
+            <h3>Desafios identificados</h3>
+            <ul>
+              <li>Comunicação distribuída e pouco centralizada.</li>
+              <li>Dificuldade de envolver todos os colaboradores.</li>
+              <li>Desistências e ausência de acompanhamento integrado dos eventos.</li>
+              <li>Oportunidades de integração entre departamentos.</li>
+            </ul>
+          </article>
+          <article className="executive-comparison-after">
+            <span className="executive-comparison-label">INICIATIVAS PROPOSTAS</span>
+            <h3>Uma jornada mais conectada</h3>
+            <ul>
+              <li>Estelar como ponto de apoio e comunicação.</li>
+              <li>Gamificação para incentivar metas e participação.</li>
+              <li>Acompanhamento de eventos e relacionamento.</li>
+              <li>Ações de integração, como o Dia da Família.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <footer className="executive-footer">
+        <img src="/logo-stormex.svg" alt="STORMEX" />
+        <span>Segurança & Eficiência • Painel Executivo</span>
+      </footer>
+    </main>
+  );
+}
+
+// ==========================================
+// MENSAGENS
+// ==========================================
+
 function MessageItem({
   role,
   content,
   pending = false,
-  profile,
   offensiveActive,
   onActivateOffensive,
 }: {
   role: 'user' | 'assistant';
   content: string;
   pending?: boolean;
-  profile?: Profile | null;
   offensiveActive: boolean;
   onActivateOffensive: () => void;
 }) {
@@ -341,56 +558,35 @@ function MessageItem({
     .replace(/[\s\u00a0\u202f]+/g, ' ')
     .toLowerCase();
 
-  const hasFirstEventDate =
-    /24\s+de\s+outubro\s+de\s+2027/.test(normalizedContent);
-
-  const hasSecondEventDate =
-    /0?8\s+de\s+novembro\s+de\s+2027/.test(normalizedContent);
-
-  const hasEventDates =
-    isAssistant && hasFirstEventDate && hasSecondEventDate;
-
-  const mentionsOffensive =
-    isAssistant &&
-    /furac[aã]ozinho|ofensiva/i.test(content);
+  const hasFirstEventDate = /24\s+de\s+outubro\s+de\s+2027/.test(normalizedContent);
+  const hasSecondEventDate = /0?8\s+de\s+novembro\s+de\s+2027/.test(normalizedContent);
+  const hasEventDates = isAssistant && hasFirstEventDate && hasSecondEventDate;
+  const mentionsOffensive = isAssistant && /furac[aã]ozinho|ofensiva/i.test(content);
 
   return (
-    <article
-      className={`message-row ${isAssistant ? 'message-row-assistant' : 'message-row-user'} ${pending ? 'message-row-pending' : ''}`}
-      data-testid={`message-${role}-${pending ? 'pending' : 'saved'}`}
-    >
-      <div
-        className={`message-avatar ${isAssistant ? 'message-avatar-ai' : 'message-avatar-user'}`}
-        aria-hidden="true"
-      >
+    <article className={`message-row ${isAssistant ? 'message-row-assistant' : 'message-row-user'} ${pending ? 'message-row-pending' : ''}`}>
+      <div className={`message-avatar ${isAssistant ? 'message-avatar-ai' : 'message-avatar-user'}`}>
         {isAssistant ? <Bot size={17} /> : <span>Você</span>}
       </div>
-
       <div className="message-body">
-        <div className="message-author">
-          {isAssistant ? 'Estelar' : 'Você'}
-        </div>
-
+        <div className="message-author">{isAssistant ? 'Estelar' : 'Você'}</div>
         {isAssistant ? (
           <>
             <ReactMarkdown>{content}</ReactMarkdown>
-
             {hasEventDates && <EventCards />}
-
             {mentionsOffensive && (
-              <OffensiveCard
-                active={offensiveActive}
-                onActivate={onActivateOffensive}
-              />
+              <OffensiveCard active={offensiveActive} onActivate={onActivateOffensive} />
             )}
           </>
-        ) : (
-          <p>{content}</p>
-        )}
+        ) : <p>{content}</p>}
       </div>
     </article>
   );
 }
+
+// ==========================================
+// TELA PRINCIPAL
+// ==========================================
 
 function Home() {
   const queryClient = useQueryClient();
@@ -406,12 +602,12 @@ function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [offensiveActive, setOffensiveActive] = useState(false);
+  const [executiveAreaOpen, setExecutiveAreaOpen] = useState(false);
 
   const conversationViewRef = useRef<HTMLDivElement>(null);
 
   const conversations = conversationsQuery.data ?? [];
   const activeConversation = conversations.find((item) => item.id === activeId);
-
   const currentProfile = activeConversation?.profile ?? selectedProfile;
 
   const messagesQuery = useGetConversationMessages(activeId ?? '', {
@@ -427,14 +623,10 @@ function Home() {
 
   useLayoutEffect(() => {
     const conversation = conversationViewRef.current;
-
     if (!conversation) return;
 
     const frame = requestAnimationFrame(() => {
-      conversation.scrollTo({
-        top: conversation.scrollHeight,
-        behavior: 'auto',
-      });
+      conversation.scrollTo({ top: conversation.scrollHeight, behavior: 'auto' });
     });
 
     return () => cancelAnimationFrame(frame);
@@ -452,23 +644,16 @@ function Home() {
 
   async function chooseProfile(profile: Profile) {
     if (createConversation.isPending) return;
-
     setNotice('');
     setOffensiveActive(false);
 
     try {
-      const conversation = await createConversation.mutateAsync({
-        data: { profile },
-      });
-
+      const conversation = await createConversation.mutateAsync({ data: { profile } });
       setSelectedProfile(profile);
       setActiveId(conversation.id);
       setDraft('');
       setSidebarOpen(false);
-
-      await queryClient.invalidateQueries({
-        queryKey: getListConversationsQueryKey(),
-      });
+      await queryClient.invalidateQueries({ queryKey: getListConversationsQueryKey() });
     } catch (error) {
       setNotice(getApiErrorMessage(error));
     }
@@ -476,7 +661,6 @@ function Home() {
 
   function selectConversation(id: string) {
     const conversation = conversations.find((item) => item.id === id);
-
     setActiveId(id);
     setSelectedProfile(conversation?.profile ?? null);
     setDraft('');
@@ -487,9 +671,7 @@ function Home() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     const message = draft.trim();
-
     if (!message || isSending) return;
 
     if (!currentProfile) {
@@ -515,16 +697,10 @@ function Home() {
 
       queryClient.setQueryData<NonNullable<typeof messagesQuery.data>>(
         getGetConversationMessagesQueryKey(result.conversation.id),
-        (current) => [
-          ...(current ?? []),
-          result.userMessage,
-          result.assistantMessage,
-        ],
+        (current) => [...(current ?? []), result.userMessage, result.assistantMessage],
       );
 
-      await queryClient.invalidateQueries({
-        queryKey: getListConversationsQueryKey(),
-      });
+      await queryClient.invalidateQueries({ queryKey: getListConversationsQueryKey() });
     } catch (error) {
       setNotice(getApiErrorMessage(error));
     } finally {
@@ -536,6 +712,10 @@ function Home() {
     setOffensiveActive(true);
   }
 
+  if (executiveAreaOpen) {
+    return <ExecutiveArea onBack={() => setExecutiveAreaOpen(false)} />;
+  }
+
   return (
     <div className="stormex-shell">
       {sidebarOpen && (
@@ -544,66 +724,34 @@ function Home() {
           className="mobile-scrim"
           aria-label="Fechar navegação"
           onClick={() => setSidebarOpen(false)}
-          data-testid="button-close-navigation"
         />
       )}
 
       <aside className={`workspace-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="brand-lockup">
-          <a
-            href="https://site-stormex.onrender.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Acessar site da STORMEX"
-          >
-            <img
-              src="/logo-stormex.svg"
-              alt="STORMEX"
-              className="brand-logo"
-            />
+          <a href="https://site-stormex.onrender.com" target="_blank" rel="noopener noreferrer" aria-label="Acessar site da STORMEX">
+            <img src="/logo-stormex.svg" alt="STORMEX" className="brand-logo" />
           </a>
-
-          <button
-            type="button"
-            className="mobile-close"
-            aria-label="Fechar menu"
-            onClick={() => setSidebarOpen(false)}
-            data-testid="button-close-sidebar"
-          >
+          <button type="button" className="mobile-close" aria-label="Fechar menu" onClick={() => setSidebarOpen(false)}>
             <X size={18} />
           </button>
         </div>
 
-        <button
-          type="button"
-          className="new-conversation"
-          onClick={startConversation}
-          disabled={createConversation.isPending}
-          data-testid="button-new-conversation"
-        >
+        <button type="button" className="new-conversation" onClick={startConversation} disabled={createConversation.isPending}>
           <Plus size={18} strokeWidth={2.3} />
           <span>Nova conversa</span>
           <span className="shortcut">⌘ K</span>
         </button>
 
         <div className="history-heading">
-          <span>SEU ESPAÇO</span>
-          <span className="history-label">Histórico</span>
+          <span>SEU ESPAÇO</span><span className="history-label">Histórico</span>
         </div>
 
         <div className="conversation-list" aria-label="Histórico de conversas">
           {conversationsQuery.isLoading ? (
-            <div className="history-loading" role="status" data-testid="status-loading-conversations">
-              <LoaderCircle size={14} className="spin" />
-              Carregando histórico...
-            </div>
+            <div className="history-loading" role="status"><LoaderCircle size={14} className="spin" />Carregando histórico...</div>
           ) : conversationsQuery.isError ? (
-            <button
-              type="button"
-              className="history-retry"
-              onClick={() => void conversationsQuery.refetch()}
-              data-testid="button-retry-history"
-            >
+            <button type="button" className="history-retry" onClick={() => void conversationsQuery.refetch()}>
               Não foi possível carregar. Tentar novamente
             </button>
           ) : conversations.length ? (
@@ -613,17 +761,13 @@ function Home() {
                 key={conversation.id}
                 className={`conversation-item ${activeId === conversation.id ? 'conversation-active' : ''}`}
                 onClick={() => selectConversation(conversation.id)}
-                data-testid={`button-conversation-${conversation.id}`}
               >
-                <MessageSquareText size={16} />
-                <span>{conversation.title}</span>
+                <MessageSquareText size={16} /><span>{conversation.title}</span>
               </button>
             ))
           ) : (
-            <div className="history-empty" data-testid="empty-conversation-history">
-              <div className="history-empty-mark">
-                <MessageSquareText size={16} />
-              </div>
+            <div className="history-empty">
+              <div className="history-empty-mark"><MessageSquareText size={16} /></div>
               <span>Suas conversas aparecerão aqui.</span>
             </div>
           )}
@@ -631,69 +775,35 @@ function Home() {
 
         <div className="sidebar-bottom">
           <div className="integration-card">
-            <span className="integration-icon">
-              <ShieldCheck size={16} />
-            </span>
-
+            <span className="integration-icon"><ShieldCheck size={16} /></span>
             <div>
-              <strong>
-                {isAiConfigured ? 'Chave Groq encontrada' : 'Groq não configurada'}
-              </strong>
-              <span>
-                {isAiConfigured
-                  ? statusQuery.data?.model
-                  : 'Chave em Secrets necessária'}
-              </span>
+              <strong>{isAiConfigured ? 'Chave Groq encontrada' : 'Groq não configurada'}</strong>
+              <span>{isAiConfigured ? statusQuery.data?.model : 'Chave em Secrets necessária'}</span>
             </div>
-
-            <span
-              className={`status-dot ${isAiConfigured ? 'status-dot-ready' : ''}`}
-              aria-label={isAiConfigured ? 'Chave Groq encontrada' : 'Integração pendente'}
-            />
+            <span className={`status-dot ${isAiConfigured ? 'status-dot-ready' : ''}`} />
           </div>
-
-          <div className="sidebar-footer">
-            <span>Estelar</span>
-            <span className="footer-version">WORKSPACE</span>
-          </div>
+          <div className="sidebar-footer"><span>Estelar</span><span className="footer-version">WORKSPACE</span></div>
         </div>
       </aside>
 
       <main className="main-workspace">
         <header className="topbar">
           <div className="topbar-left">
-            <button
-              className="mobile-menu"
-              type="button"
-              aria-label="Abrir navegação"
-              onClick={() => setSidebarOpen(true)}
-              data-testid="button-open-navigation"
-            >
+            <button className="mobile-menu" type="button" aria-label="Abrir navegação" onClick={() => setSidebarOpen(true)}>
               <Menu size={20} />
             </button>
-
             <div className="topbar-context">
               <span className="context-kicker">Estelar</span>
               <span className="context-divider">/</span>
-              <span className="context-current">
-                {activeConversation?.title ?? 'Nova conversa'}
-              </span>
+              <span className="context-current">{activeConversation?.title ?? 'Nova conversa'}</span>
               <ChevronDown size={14} className="context-chevron" />
             </div>
           </div>
-
           <div className="topbar-right">
             <span className="connection-state">
               <span className={`connection-dot ${isAiConfigured ? 'connection-ready' : ''}`} />
-              {statusQuery.isLoading
-                ? 'Verificando API'
-                : statusQuery.isError
-                  ? 'API indisponível'
-                  : isAiConfigured
-                    ? 'Chave Groq encontrada'
-                    : 'IA não configurada'}
+              {statusQuery.isLoading ? 'Verificando API' : statusQuery.isError ? 'API indisponível' : isAiConfigured ? 'Chave Groq encontrada' : 'IA não configurada'}
             </span>
-
             <div className="topbar-divider" />
             <div className="user-mark" aria-label="Identidade STORMEX">S</div>
           </div>
@@ -703,103 +813,59 @@ function Home() {
           <div className="stage-grid" aria-hidden="true" />
 
           {activeId || pendingMessage ? (
-            <div
-              ref={conversationViewRef}
-              className="conversation-view"
-              data-testid="panel-conversation"
-            >
+            <div ref={conversationViewRef} className="conversation-view">
               {activeId && messagesQuery.isLoading ? (
-                <div className="message-loading" role="status" data-testid="status-loading-history">
-                  <LoaderCircle size={20} className="spin" />
-                  <span>Carregando conversa...</span>
-                </div>
+                <div className="message-loading" role="status"><LoaderCircle size={20} className="spin" /><span>Carregando conversa...</span></div>
               ) : activeId && messagesQuery.isError ? (
-                <div className="conversation-start-state" role="alert" data-testid="error-loading-history">
-                  <div className="conversation-orbit">
-                    <Info size={22} />
-                  </div>
+                <div className="conversation-start-state" role="alert">
+                  <div className="conversation-orbit"><Info size={22} /></div>
                   <span className="eyebrow">HISTÓRICO INDISPONÍVEL</span>
                   <h1>Não foi possível abrir.</h1>
                   <p>{getApiErrorMessage(messagesQuery.error)}</p>
                 </div>
               ) : activeId && messages.length === 0 && !pendingMessage ? (
                 currentProfile === 'internal' ? (
-                  <div className="internal-dashboard" data-testid="text-empty-conversation">
+                  <div className="internal-dashboard">
                     <div className="conversation-start-state internal-welcome">
-                      <div className="conversation-orbit">
-                        <MessageSquareText size={22} />
-                      </div>
-
+                      <div className="conversation-orbit"><MessageSquareText size={22} /></div>
                       <span className="eyebrow">ESPAÇO DO COLABORADOR</span>
                       <h1>Que bom ter você por aqui! 💙</h1>
-                      <p>
-                        Sou a Estelar, assistente virtual da STORMEX, e estou aqui para ajudar no seu dia a dia
-                        na STORMEX. Confira os próximos eventos e acompanhe seu
-                        engajamento!
-                      </p>
+                      <p>Sou a Estelar, assistente virtual da STORMEX, e estou aqui para ajudar no seu dia a dia. Confira os próximos eventos e acompanhe seu engajamento!</p>
                     </div>
 
                     <section className="internal-section" aria-labelledby="events-heading">
                       <div className="internal-section-heading">
-                        <div>
-                          <span className="eyebrow">FIQUE POR DENTRO</span>
-                          <h2 id="events-heading">Próximos eventos</h2>
-                        </div>
+                        <div><span className="eyebrow">FIQUE POR DENTRO</span><h2 id="events-heading">Próximos eventos</h2></div>
                         <CalendarDays size={22} />
                       </div>
-
                       <EventCards />
                     </section>
 
                     <section className="internal-section" aria-labelledby="offensive-heading">
                       <div className="internal-section-heading">
-                        <div>
-                          <span className="eyebrow">ENGAJAMENTO E PARTICIPAÇÃO</span>
-                          <h2 id="offensive-heading">Furacãozinho</h2>
-                        </div>
+                        <div><span className="eyebrow">ENGAJAMENTO E PARTICIPAÇÃO</span><h2 id="offensive-heading">Furacãozinho</h2></div>
                         <Tornado size={25} />
                       </div>
-
-                      <OffensiveCard
-                        active={offensiveActive}
-                        onActivate={activateOffensive}
-                      />
+                      <OffensiveCard active={offensiveActive} onActivate={activateOffensive} />
                     </section>
 
-                    <p className="internal-dashboard-footer">
-                      Tem dúvidas? Converse com a Estelar sobre metas,
-                      eventos, campanhas e iniciativas internas.
-                    </p>
+                    <p className="internal-dashboard-footer">Tem dúvidas? Converse com a Estelar sobre metas, eventos, campanhas e iniciativas internas.</p>
                   </div>
                 ) : (
-                  <div className="conversation-start-state" data-testid="text-empty-conversation">
-                    <div className="conversation-orbit">
-                      <MessageSquareText size={22} />
-                    </div>
-
+                  <div className="conversation-start-state">
+                    <div className="conversation-orbit"><MessageSquareText size={22} /></div>
                     <span className="eyebrow">ESPAÇO DO CLIENTE E VISITANTE</span>
                     <h1>Seja muito bem-vindo à STORMEX!</h1>
-                    <p>
-                      Sou a Estelar, assistente virtual da STORMEX, e posso apresentar nossa empresa,
-                      nossas soluções e nossas áreas de atuação em tecnologia.
-                      O que gostaria de conhecer?
-                    </p>
+                    <p>Sou a Estelar, assistente virtual da STORMEX, e posso apresentar nossa empresa, nossas soluções e nossas áreas de atuação em tecnologia. O que gostaria de conhecer?</p>
                   </div>
                 )
               ) : (
-                <div
-                  className="message-list"
-                  role="log"
-                  aria-live="polite"
-                  aria-busy={isSending}
-                  data-testid="list-chat-messages"
-                >
+                <div className="message-list" role="log" aria-live="polite" aria-busy={isSending}>
                   {messages.map((message) => (
                     <MessageItem
                       key={message.id}
                       role={message.role}
                       content={message.content}
-                      profile={currentProfile}
                       offensiveActive={offensiveActive}
                       onActivateOffensive={activateOffensive}
                     />
@@ -807,29 +873,12 @@ function Home() {
 
                   {pendingMessage && (
                     <>
-                      <MessageItem
-                        role="user"
-                        content={pendingMessage}
-                        pending
-                        profile={currentProfile}
-                        offensiveActive={offensiveActive}
-                        onActivateOffensive={activateOffensive}
-                      />
-
-                      <article
-                        className="message-row message-row-assistant message-row-pending"
-                        data-testid="status-ai-responding"
-                      >
-                        <div className="message-avatar message-avatar-ai">
-                          <Bot size={17} />
-                        </div>
-
+                      <MessageItem role="user" content={pendingMessage} pending offensiveActive={offensiveActive} onActivateOffensive={activateOffensive} />
+                      <article className="message-row message-row-assistant message-row-pending">
+                        <div className="message-avatar message-avatar-ai"><Bot size={17} /></div>
                         <div className="message-body">
                           <div className="message-author">Estelar</div>
-                          <p className="message-waiting">
-                            <LoaderCircle size={15} className="spin" />
-                            Consultando a API...
-                          </p>
+                          <p className="message-waiting"><LoaderCircle size={15} className="spin" />Consultando a API...</p>
                         </div>
                       </article>
                     </>
@@ -840,9 +889,7 @@ function Home() {
           ) : (
             <div className="welcome-content">
               <div className="welcome-emblem">
-                <div className="emblem-core">
-                  <Bot size={30} strokeWidth={1.65} />
-                </div>
+                <div className="emblem-core"><Bot size={30} strokeWidth={1.65} /></div>
                 <span className="emblem-orbit orbit-one" />
                 <span className="emblem-orbit orbit-two" />
                 <span className="emblem-node node-one" />
@@ -851,83 +898,50 @@ function Home() {
               </div>
 
               <div className="welcome-copy">
-                <span className="eyebrow">
-                  <Sparkles size={13} /> INTELIGÊNCIA PARA O SEU TIME
-                </span>
-                <h1>
-                  Olá. Como podemos
-                  <br />
-                  <span>pensar juntos?</span>
-                </h1>
+                <span className="eyebrow"><Sparkles size={13} /> INTELIGÊNCIA PARA O SEU TIME</span>
+                <h1>Olá. Como podemos<br /><span>pensar juntos?</span></h1>
                 <p>Antes de começar, conte para a Estelar quem está por aqui.</p>
               </div>
 
               <div className="profile-selection">
-                <button
-                  type="button"
-                  className="profile-choice-card"
-                  onClick={() => void chooseProfile('internal')}
-                  disabled={createConversation.isPending}
-                  data-testid="button-profile-internal"
-                >
-                  <span className="profile-choice-icon">
-                    <Users size={23} />
-                  </span>
-                  <span className="profile-choice-text">
-                    <strong>Sou colaborador</strong>
-                    <span>Metas, eventos, campanhas e iniciativas internas.</span>
-                  </span>
+                <button type="button" className="profile-choice-card" onClick={() => void chooseProfile('internal')} disabled={createConversation.isPending}>
+                  <span className="profile-choice-icon"><Users size={23} /></span>
+                  <span className="profile-choice-text"><strong>Sou colaborador</strong><span>Metas, eventos, campanhas e iniciativas internas.</span></span>
+                  <span className="profile-choice-arrow">→</span>
+                </button>
+
+                <button type="button" className="profile-choice-card" onClick={() => void chooseProfile('external')} disabled={createConversation.isPending}>
+                  <span className="profile-choice-icon"><BriefcaseBusiness size={23} /></span>
+                  <span className="profile-choice-text"><strong>Sou cliente ou visitante</strong><span>Conheça a STORMEX, nossas soluções e áreas de atuação.</span></span>
                   <span className="profile-choice-arrow">→</span>
                 </button>
 
                 <button
                   type="button"
-                  className="profile-choice-card"
-                  onClick={() => void chooseProfile('external')}
-                  disabled={createConversation.isPending}
-                  data-testid="button-profile-external"
+                  className="profile-choice-card executive-profile-card"
+                  onClick={() => setExecutiveAreaOpen(true)}
                 >
-                  <span className="profile-choice-icon">
-                    <BriefcaseBusiness size={23} />
-                  </span>
+                  <span className="profile-choice-icon"><LockKeyhole size={23} /></span>
                   <span className="profile-choice-text">
-                    <strong>Sou cliente ou visitante</strong>
-                    <span>Conheça a STORMEX, nossas soluções e áreas de atuação.</span>
+                    <strong>Área Executiva</strong>
+                    <span>Acesso restrito à gestão da STORMEX.</span>
                   </span>
                   <span className="profile-choice-arrow">→</span>
                 </button>
 
                 {createConversation.isPending && (
-                  <div className="profile-loading" role="status">
-                    <LoaderCircle size={16} className="spin" />
-                    Preparando sua conversa...
-                  </div>
+                  <div className="profile-loading" role="status"><LoaderCircle size={16} className="spin" />Preparando sua conversa...</div>
                 )}
               </div>
 
-              <div className="welcome-rule">
-                <span />
-              </div>
+              <div className="welcome-rule"><span /></div>
 
               <div className="workspace-note">
-                <span className="note-icon">
-                  <ShieldCheck size={17} />
-                </span>
-
+                <span className="note-icon"><ShieldCheck size={17} /></span>
                 <p>
-                  <strong>
-                    {statusQuery.isLoading
-                      ? 'Verificando integração...'
-                      : isAiConfigured
-                        ? 'Chave Groq encontrada.'
-                        : 'A IA ainda não está configurada.'}
-                  </strong>
+                  <strong>{statusQuery.isLoading ? 'Verificando integração...' : isAiConfigured ? 'Chave Groq encontrada.' : 'A IA ainda não está configurada.'}</strong>
                   <br />
-                  {statusQuery.isError
-                    ? 'O servidor não está disponível no momento.'
-                    : isAiConfigured
-                      ? `Modelo da Groq: ${statusQuery.data?.model ?? 'openai/gpt-oss-20b'}. Limites gratuitos da Groq se aplicam.`
-                      : 'Adicione GROQ_API_KEY em Secrets para ativar respostas reais.'}
+                  {statusQuery.isError ? 'O servidor não está disponível no momento.' : isAiConfigured ? `Modelo da Groq: ${statusQuery.data?.model ?? 'openai/gpt-oss-20b'}. Limites gratuitos da Groq se aplicam.` : 'Adicione GROQ_API_KEY em Secrets para ativar respostas reais.'}
                 </p>
               </div>
             </div>
@@ -936,27 +950,15 @@ function Home() {
 
         <footer className="composer-dock">
           {notice && (
-            <div className="integration-notice" role="alert" data-testid="status-chat-error">
-              <span className="notice-mark">
-                <Info size={13} />
-              </span>
+            <div className="integration-notice" role="alert">
+              <span className="notice-mark"><Info size={13} /></span>
               <span>{notice}</span>
-              <button
-                type="button"
-                aria-label="Dispensar aviso"
-                onClick={() => setNotice('')}
-                data-testid="button-dismiss-notice"
-              >
-                <X size={15} />
-              </button>
+              <button type="button" aria-label="Dispensar aviso" onClick={() => setNotice('')}><X size={15} /></button>
             </div>
           )}
 
           <form className="composer-form" onSubmit={handleSubmit}>
-            <label className="sr-only" htmlFor="message-composer">
-              Escreva sua mensagem
-            </label>
-
+            <label className="sr-only" htmlFor="message-composer">Escreva sua mensagem</label>
             <textarea
               id="message-composer"
               value={draft}
@@ -969,41 +971,27 @@ function Home() {
               }}
               placeholder="Escreva uma mensagem..."
               rows={1}
-              data-testid="input-message-composer"
             />
-
             <div className="composer-actions">
-              <span className="composer-hint">
-                Enter para enviar <span>·</span> Shift + Enter para nova linha
-              </span>
-
-              <button
-                type="submit"
-                className="send-button"
-                disabled={!draft.trim() || isSending || !currentProfile}
-                aria-label="Enviar mensagem"
-                data-testid="button-send-message"
-              >
+              <span className="composer-hint">Enter para enviar <span>·</span> Shift + Enter para nova linha</span>
+              <button type="submit" className="send-button" disabled={!draft.trim() || isSending || !currentProfile}>
                 <span>{isSending ? 'Enviando' : 'Enviar'}</span>
-                {isSending ? (
-                  <LoaderCircle size={15} className="spin" />
-                ) : (
-                  <Send size={15} />
-                )}
+                {isSending ? <LoaderCircle size={15} className="spin" /> : <Send size={15} />}
               </button>
             </div>
           </form>
-
           <p className="composer-disclaimer">
-            {isAiConfigured
-              ? 'Respostas geradas por IA podem conter erros. Verifique informações importantes.'
-              : 'A IA ainda não está configurada. Nenhuma resposta será simulada.'}
+            {isAiConfigured ? 'Respostas geradas por IA podem conter erros. Verifique informações importantes.' : 'A IA ainda não está configurada. Nenhuma resposta será simulada.'}
           </p>
         </footer>
       </main>
     </div>
   );
 }
+
+// ==========================================
+// ROTAS E APLICAÇÃO
+// ==========================================
 
 function Router() {
   return (
@@ -1018,7 +1006,6 @@ function Router() {
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-
   return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
 }
 

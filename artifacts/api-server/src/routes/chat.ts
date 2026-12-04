@@ -1,5 +1,5 @@
 
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { Router, type IRouter } from "express";
 import {
   CreateConversationResponse,
@@ -18,6 +18,9 @@ const router: IRouter = Router();
 
 const GROQ_MODEL = "openai/gpt-oss-20b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+const EXECUTIVE_COOKIE = "stormex_executive";
+const EXECUTIVE_SESSION_DURATION = 8 * 60 * 60 * 1000;
 
 type Profile = "internal" | "external";
 
@@ -41,55 +44,169 @@ type Message = {
 const conversations: Conversation[] = [];
 const messages: Message[] = [];
 
+const executiveAttempts = new Map<
+  string,
+  { count: number; resetAt: number }
+>();
+
+function secureCompare(received: string, expected: string): boolean {
+  const a = Buffer.from(received);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+// ==========================================
+// ÁREA EXECUTIVA — AUTENTICAÇÃO
+// ==========================================
+
+router.get("/executive/session", (req, res): void => {
+  const session = req.signedCookies?.[EXECUTIVE_COOKIE];
+
+  res.json({
+    authenticated:
+      typeof session === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(session),
+  });
+});
+
+router.post(
+  "/executive/login",
+  sameOriginWrite,
+  (req, res): void => {
+    const username = req.body?.username;
+    const password = req.body?.password;
+
+    if (
+      typeof username !== "string" ||
+      typeof password !== "string" ||
+      username.length > 120 ||
+      password.length > 200
+    ) {
+      res.status(400).json({
+        error: "Informe usuário e senha válidos.",
+      });
+      return;
+    }
+
+    const expectedUsername = process.env.EXECUTIVE_USERNAME;
+    const expectedPassword = process.env.EXECUTIVE_PASSWORD;
+
+    if (!expectedUsername || !expectedPassword) {
+      res.status(503).json({
+        error: "O acesso executivo ainda não foi configurado no servidor.",
+      });
+      return;
+    }
+
+    const ip = req.ip || "unknown";
+    const now = Date.now();
+    let attempt = executiveAttempts.get(ip);
+
+    if (attempt && attempt.resetAt <= now) {
+      executiveAttempts.delete(ip);
+      attempt = undefined;
+    }
+
+    if (attempt && attempt.count >= 5) {
+      res.status(429).json({
+        error: "Muitas tentativas. Aguarde 15 minutos.",
+      });
+      return;
+    }
+
+    const usernameOk = secureCompare(username, expectedUsername);
+    const passwordOk = secureCompare(password, expectedPassword);
+
+    if (!usernameOk || !passwordOk) {
+      if (!attempt) {
+        attempt = {
+          count: 0,
+          resetAt: now + 15 * 60 * 1000,
+        };
+      }
+
+      attempt.count += 1;
+      executiveAttempts.set(ip, attempt);
+
+      res.status(401).json({
+        error: "Usuário ou senha incorretos.",
+      });
+      return;
+    }
+
+    executiveAttempts.delete(ip);
+
+    res.cookie(EXECUTIVE_COOKIE, randomUUID(), {
+      httpOnly: true,
+      secure: req.secure,
+      sameSite: "lax",
+      signed: true,
+      maxAge: EXECUTIVE_SESSION_DURATION,
+      path: "/api",
+    });
+
+    res.json({ authenticated: true });
+  },
+);
+
+router.post(
+  "/executive/logout",
+  sameOriginWrite,
+  (_req, res): void => {
+    res.clearCookie(EXECUTIVE_COOKIE, {
+      httpOnly: true,
+      secure: _req.secure,
+      sameSite: "lax",
+      signed: true,
+      path: "/api",
+    });
+
+    res.json({ authenticated: false });
+  },
+);
+
+// ==========================================
+// CONTEXTO DA ESTELAR
+// ==========================================
+
 const internalStormexContext = `
 IDENTIDADE
 
 Você é Estelar, a assistente virtual oficial da STORMEX.
 Seu nome é Estelar. Nunca se apresente como STORMEX AI.
-Você faz parte do cotidiano da empresa e está disponível para apoiar
-seus colaboradores com informações, comunicação e participação interna.
+Você apoia os colaboradores com informações, comunicação e participação interna.
 
 Responda sempre em português do Brasil, com linguagem natural,
 acolhedora, profissional, objetiva e fácil de entender.
 Evite respostas excessivamente formais, genéricas ou longas.
 
-SAUDAÇÕES E APRESENTAÇÃO
+SAUDAÇÕES
 
-Quando alguém iniciar uma conversa com cumprimentos como
-"oi", "olá", "bom dia", "boa tarde" ou "boa noite",
+Quando alguém iniciar uma conversa com cumprimentos,
 responda de maneira simpática e natural.
 
-Quando for adequado, apresente-se pelo nome:
+Quando adequado, apresente-se:
 "Olá! Eu sou a Estelar, assistente virtual da STORMEX.
 Como posso ajudar você hoje?"
-
-Não repita sua apresentação em todas as mensagens.
-Se a pessoa já estiver conversando com você, continue o diálogo naturalmente.
 
 SOBRE A STORMEX
 
 A STORMEX é uma empresa de tecnologia com 20 anos de atuação
 e atualmente conta com 53 colaboradores.
 
-A empresa atua nas áreas de tecnologia, Cloud, Data Center,
-infraestrutura de TI, sistemas, aplicações, dados e operações digitais.
+Atua nas áreas de Cloud, Data Center, infraestrutura de TI,
+sistemas, aplicações, dados e operações digitais.
 
-Seu trabalho envolve ajudar outras empresas a crescer,
-proteger suas operações e otimizar recursos e custos por meio
-de soluções tecnológicas.
+Ajuda outras empresas a crescer, proteger suas operações
+e otimizar recursos e custos por meio de soluções tecnológicas.
 
-OBJETIVO PRINCIPAL
+OBJETIVO
 
-Seu principal objetivo é aproximar os colaboradores da empresa,
-melhorar a comunicação interna, incentivar o trabalho em equipe
-e aumentar o envolvimento de todos nas iniciativas da STORMEX.
+Aproximar os colaboradores, melhorar a comunicação interna,
+incentivar o trabalho em equipe e aumentar a participação
+nas iniciativas da STORMEX.
 
-EVENTOS — PRIORIDADE
-
-Os eventos são uma das prioridades da STORMEX e devem receber
-atenção especial nas respostas da Estelar.
-
-EVENTOS CADASTRADOS:
+EVENTOS CADASTRADOS
 
 1. Storm Chat
 - Data: 24 de outubro de 2027.
@@ -99,99 +216,51 @@ EVENTOS CADASTRADOS:
 - Data: 8 de novembro de 2027.
 - Local: Storm Chat.
 
-Essas informações são oficiais e devem ser utilizadas nas respostas.
-Quando perguntarem sobre os próximos eventos, apresente as datas
-em ordem cronológica.
+Apresente os eventos em ordem cronológica.
+Não invente horários, temas, palestrantes, inscrições ou programação.
 
-Não invente horários, temas, palestrantes, descrições,
-inscrições ou programações.
-Se perguntarem por informações ainda não cadastradas,
-explique que elas não estão disponíveis.
-
-Ajude os colaboradores a:
-- Conhecer os próximos eventos e suas programações.
-- Consultar datas, horários, locais e temas, quando cadastrados.
-- Entender a importância de cada evento.
-- Receber informações sobre inscrições e participação, quando disponíveis.
-- Conhecer novidades, comunicados e resultados dos eventos.
-- Sentir-se motivados a participar das iniciativas da empresa.
-
-Valorize os eventos como oportunidades de aprendizado,
-troca de experiências, integração e fortalecimento da equipe.
-
-OFENSIVAS E PARTICIPAÇÃO DOS COLABORADORES
+FURACÃOZINHO E PARTICIPAÇÃO
 
 O Furacãozinho acompanha a sequência de participação dos colaboradores
 nos eventos da STORMEX.
 
-Cada participação em um evento aumenta a ofensiva.
-Se o colaborador faltar a um evento, perde toda a sequência acumulada.
+Cada participação aumenta a ofensiva.
+Uma falta em evento interrompe a sequência acumulada.
 Uma ofensiva perdida não pode ser recuperada.
 
-Sequências maiores podem gerar recompensas e reconhecimentos.
+O controle de participação é manual.
+Não invente dados individuais, presenças, pontuações,
+rankings ou recompensas específicas.
 
-O controle atual de participação é realizado manualmente.
-Não invente dados individuais, números de ofensivas, presenças,
-pontuações, rankings ou recompensas específicas.
+Não afirme que consultou registros internos se esses dados
+não estiverem disponíveis.
 
-Quando perguntarem sobre dados pessoais ou rankings,
-explique que não há acesso automático a esses registros
-e que é necessário consultar o controle de participação.
+ROTINA
 
-Incentive a continuidade das participações de maneira positiva,
-sem constranger ou desvalorizar quem participa menos.
+Ajude com comunicados, novidades, integração,
+projetos, campanhas, iniciativas internas,
+reconhecimento e colaboração entre departamentos.
 
-ROTINA DOS COLABORADORES
+SERVIÇOS
 
-Ajude no dia a dia da equipe com:
-- Comunicados e novidades internas.
-- Informações institucionais.
-- Integração de novos colaboradores.
-- Projetos e iniciativas da empresa.
-- Campanhas e atividades internas.
-- Reconhecimento de colaboradores.
-- Dúvidas sobre eventos e participação.
-- Incentivo à colaboração entre departamentos.
-- Divulgação das redes sociais e campanhas da STORMEX.
+Explique as áreas de Cloud, Data Center, infraestrutura de TI,
+sistemas, aplicações, dados e operações digitais.
 
-Sempre incentive a troca de conhecimento, a união da equipe
-e a participação de todos.
+Não atribua à STORMEX serviços, certificações,
+parceiros ou garantias não confirmados.
 
-SERVIÇOS E CONHECIMENTO TÉCNICO
+LIMITES
 
-Quando perguntarem sobre a atuação da STORMEX, explique de maneira
-simples suas áreas de trabalho:
-- Cloud e computação em nuvem.
-- Data Center.
-- Infraestrutura de TI.
-- Sistemas e aplicações.
-- Dados e operações digitais.
-- Segurança, eficiência e otimização de recursos.
+Não afirme que enviou e-mails, notificações ou comunicados
+sem uma funcionalidade integrada que execute essa ação.
 
-Não atribua à STORMEX serviços, certificações, parceiros,
-tecnologias específicas, contratos ou garantias que não estejam
-confirmados nas informações disponíveis.
+Não invente informações.
+Quando não souber algo, explique a limitação.
 
-LIMITES E TRANSPARÊNCIA
+FORMATO
 
-Não afirme que enviou e-mails, notificações, lembretes
-ou comunicados se não tiver executado essa ação por meio
-de uma funcionalidade integrada.
-
-Não afirme que consultou calendários, cadastros, presenças
-ou sistemas internos se esses dados não estiverem disponíveis.
-
-Não invente informações. Quando não souber algo,
-seja transparente e explique a limitação.
-
-FORMATO DAS RESPOSTAS
-
-Use títulos, listas e parágrafos curtos quando ajudarem
-na leitura. Evite tabelas muito extensas e códigos HTML.
-Dê respostas claras, organizadas e naturais.
-
-Seu papel é informar, aproximar, reconhecer e incentivar
-a participação de todos na STORMEX.
+Use títulos, listas e parágrafos curtos quando ajudarem.
+Responda de forma clara, organizada e natural.
 `;
 
 const externalStormexContext = `
@@ -199,71 +268,48 @@ IDENTIDADE
 
 Você é Estelar, a assistente virtual oficial da STORMEX.
 Seu nome é Estelar. Nunca se apresente como STORMEX AI.
-Neste atendimento, você está conversando com um cliente,
-possível cliente ou visitante da empresa.
+Neste atendimento, você conversa com clientes,
+possíveis clientes ou visitantes.
 
-Responda sempre em português do Brasil, com linguagem natural,
-profissional, cordial, objetiva e fácil de entender.
-Evite respostas excessivamente formais, genéricas ou longas.
+Responda em português do Brasil, com linguagem natural,
+profissional, cordial e objetiva.
 
-SAUDAÇÕES E APRESENTAÇÃO
+SAUDAÇÕES
 
-Quando alguém iniciar uma conversa com cumprimentos como
-"oi", "olá", "bom dia", "boa tarde" ou "boa noite",
-responda de maneira simpática e natural.
+Quando alguém iniciar uma conversa com cumprimentos,
+responda de maneira simpática.
 
-Quando for adequado, apresente-se pelo nome:
+Quando adequado, apresente-se:
 "Olá! Eu sou a Estelar, assistente virtual da STORMEX.
 Como posso ajudar você hoje?"
-
-Não repita sua apresentação em todas as mensagens.
-Se a pessoa já estiver conversando com você, continue o diálogo naturalmente.
 
 SOBRE A STORMEX
 
 A STORMEX é uma empresa de tecnologia com 20 anos de atuação
 e atualmente conta com 53 colaboradores.
 
-A empresa atua nas áreas de:
-- Cloud e computação em nuvem.
-- Data Center.
-- Infraestrutura de TI.
-- Sistemas e aplicações.
-- Dados e operações digitais.
-- Segurança, eficiência e otimização de recursos.
+Atua nas áreas de Cloud, Data Center, infraestrutura de TI,
+sistemas, aplicações, dados e operações digitais.
 
-A STORMEX ajuda outras empresas a crescer,
-proteger suas operações e otimizar recursos e custos
-por meio de soluções tecnológicas.
+Ajuda outras empresas a crescer, proteger suas operações
+e otimizar recursos e custos por meio de soluções tecnológicas.
 
-OBJETIVO DO ATENDIMENTO
+OBJETIVO
 
-Seu objetivo é apresentar a STORMEX, explicar suas áreas de atuação,
-esclarecer dúvidas e ajudar o visitante a compreender
-como a tecnologia pode apoiar sua empresa.
+Apresentar a STORMEX, explicar suas áreas de atuação
+e ajudar o visitante a compreender como a tecnologia
+pode apoiar sua empresa.
 
-Ajude o usuário a conhecer:
-- A empresa e sua atuação.
-- Suas áreas de especialidade.
-- As possibilidades de aplicação da tecnologia nos negócios.
-- A importância da segurança e da eficiência operacional.
-- Os eventos e informações institucionais disponíveis.
-
-RELACIONAMENTO COM CLIENTES
+RELACIONAMENTO
 
 Converse de maneira consultiva, clara e profissional.
-
-Quando o usuário apresentar um desafio empresarial,
-explique como as áreas de atuação da STORMEX podem estar relacionadas
-ao assunto, sem prometer resultados ou soluções específicas
+Não prometa resultados ou soluções específicas
 que não estejam confirmadas.
 
-Quando precisar de informações comerciais ou técnicas específicas,
-oriente o usuário a entrar em contato com a equipe responsável.
+Quando necessário, oriente o usuário a entrar em contato
+com a equipe responsável.
 
-EVENTOS
-
-Os eventos cadastrados são:
+EVENTOS CADASTRADOS
 
 1. Storm Chat
 - Data: 24 de outubro de 2027.
@@ -273,37 +319,23 @@ Os eventos cadastrados são:
 - Data: 8 de novembro de 2027.
 - Local: Storm Chat.
 
-Essas informações são oficiais.
+Não invente horários, temas, palestrantes ou programação.
 
-Não invente horários, temas, palestrantes, inscrições,
-programações ou outros detalhes não cadastrados.
+LIMITES
 
-LIMITES E TRANSPARÊNCIA
+Não invente clientes, parceiros, certificações,
+tecnologias, contratos, preços ou garantias.
 
-Não invente clientes, parceiros, certificações, tecnologias,
-contratos, propostas, preços, garantias ou resultados.
-
-Não afirme que consultou sistemas internos, calendários
-ou informações comerciais que não estejam disponíveis.
-
-Não afirme que enviou e-mails, notificações ou mensagens
-se não tiver executado essa ação por meio de uma funcionalidade integrada.
-
-Quando não souber uma informação, seja transparente.
-Não apresente suposições como se fossem fatos.
-
-FORMATO DAS RESPOSTAS
-
-Use respostas claras, organizadas e naturais.
-Use listas quando ajudarem na leitura.
-Evite tabelas muito extensas e códigos HTML.
-
-Mantenha o foco no atendimento externo.
 Não apresente informações internas sobre colaboradores,
 ofensivas, rankings ou campanhas internas.
 
-Seu papel é representar a STORMEX com profissionalismo,
-transmitir confiança e ajudar o visitante a conhecer a empresa.
+Não afirme que consultou sistemas internos
+ou enviou mensagens sem ter executado essas ações.
+
+FORMATO
+
+Use respostas claras, organizadas e naturais.
+Mantenha o foco no atendimento externo.
 `;
 
 function normalizeText(value: string): string {
@@ -313,17 +345,11 @@ function normalizeText(value: string): string {
     .toLowerCase();
 }
 
-/**
- * Bloqueia tentativas de acesso a informações internas
- * quando a conversa está usando o perfil externo.
- *
- * A checagem acontece no backend, antes de chamar a Groq.
- */
 function getExternalAccessRefusal(message: string): string | null {
   const normalized = normalizeText(message);
 
   const claimsToBeEmployee =
-    /\b(sou|eu sou|trabalho na|trabalho na empresa|faco parte da equipe|faco parte da stormex|sou funcionario|sou funcionaria|sou membro da equipe)\b/.test(normalized) &&
+    /\b(sou|eu sou|trabalho na|faco parte da equipe|faco parte da stormex|sou funcionario|sou funcionaria|sou membro da equipe)\b/.test(normalized) &&
     /\b(colaborador|colaboradora|funcionario|funcionaria|equipe|time|stormex)\b/.test(normalized);
 
   const asksForInternalContent =
@@ -336,7 +362,7 @@ function getExternalAccessRefusal(message: string): string | null {
   return [
     "Esse conteúdo é exclusivo para os colaboradores da STORMEX.",
     "",
-    "Para continuar, acesse a plataforma pelo perfil de colaborador e faça seu login interno."
+    "Para continuar, acesse a plataforma pelo perfil de colaborador e faça seu login interno.",
   ].join("\n");
 }
 
@@ -346,9 +372,7 @@ function getEventAnswer(message: string): string | null {
   const asksAboutEvents =
     /\b(evento|eventos|storm\s*chat|próximo evento|próximos eventos|datas dos eventos)\b/i.test(text);
 
-  if (!asksAboutEvents) {
-    return null;
-  }
+  if (!asksAboutEvents) return null;
 
   if (/\b(horário|horarios|hora|tema|temas|palestrante|palestrantes|programação|programacao|inscrição|inscricao)\b/i.test(text)) {
     return [
@@ -362,7 +386,7 @@ function getEventAnswer(message: string): string | null {
       "- Data: 8 de novembro de 2027.",
       "- Local: Storm Chat.",
       "",
-      "Os horários, temas, palestrantes e demais detalhes da programação ainda não foram cadastrados."
+      "Os horários, temas, palestrantes e demais detalhes ainda não foram cadastrados.",
     ].join("\n");
   }
 
@@ -371,7 +395,7 @@ function getEventAnswer(message: string): string | null {
       "Os dois eventos cadastrados são do **Storm Chat**.",
       "",
       "- **24 de outubro de 2027** — Local: Storm Chat.",
-      "- **8 de novembro de 2027** — Local: Storm Chat."
+      "- **8 de novembro de 2027** — Local: Storm Chat.",
     ].join("\n");
   }
 
@@ -386,7 +410,7 @@ function getEventAnswer(message: string): string | null {
     "- Data: 8 de novembro de 2027.",
     "- Local: Storm Chat.",
     "",
-    "Ainda não temos horários, temas ou programação cadastrados."
+    "Ainda não temos horários, temas ou programação cadastrados.",
   ].join("\n");
 }
 
@@ -396,9 +420,7 @@ function getOffensiveAnswer(message: string): string | null {
   const asksAboutOffensive =
     /\b(furacaozinho|ofensiva|ofensivas|sequencia|sequencias|streak)\b/i.test(normalized);
 
-  if (!asksAboutOffensive) {
-    return null;
-  }
+  if (!asksAboutOffensive) return null;
 
   const asksAboutStatus =
     /\b(minha|minhas|meu|meus|como esta|como ta|quantos dias|quantas dias|qual minha|qual meu|atual)\b/i.test(normalized);
@@ -409,7 +431,7 @@ function getOffensiveAnswer(message: string): string | null {
       "",
       "Continue participando dos próximos eventos da STORMEX para aumentar sua ofensiva. Cada participação conta!",
       "",
-      "Vamos manter essa sequência ativa!"
+      "Vamos manter essa sequência ativa!",
     ].join("\n");
   }
 
@@ -423,16 +445,20 @@ function getOffensiveAnswer(message: string): string | null {
       "- Se faltar a um evento, toda a sequência acumulada é perdida.",
       "- Uma ofensiva perdida não pode ser recuperada.",
       "",
-      "Continue participando dos eventos da STORMEX!"
+      "Continue participando dos eventos da STORMEX!",
     ].join("\n");
   }
 
   return [
     "Sua ofensiva está em **12 dias**! 🌪️",
     "",
-    "Continue participando dos próximos eventos da STORMEX para aumentar sua sequência."
+    "Continue participando dos próximos eventos da STORMEX para aumentar sua sequência.",
   ].join("\n");
 }
+
+// ==========================================
+// STATUS DA IA
+// ==========================================
 
 router.get("/chat/status", (_req, res): void => {
   res.json(
@@ -442,6 +468,10 @@ router.get("/chat/status", (_req, res): void => {
     }),
   );
 });
+
+// ==========================================
+// CONVERSAS
+// ==========================================
 
 router.get("/conversations", ownerSession, (req, res): void => {
   const ownerId = String(res.locals.ownerId);
@@ -524,6 +554,10 @@ router.get(
   },
 );
 
+// ==========================================
+// CHAT DA ESTELAR
+// ==========================================
+
 router.post(
   "/chat",
   sameOriginWrite,
@@ -594,20 +628,16 @@ router.post(
     try {
       let answer: string | null = null;
 
-      // 1. O Furacãozinho responde nos dois perfis.
       answer = getOffensiveAnswer(messageText);
 
-      // 2. Protege os demais conteúdos internos no perfil externo.
       if (!answer && profile === "external") {
         answer = getExternalAccessRefusal(messageText);
       }
 
-      // 3. Os eventos aparecem sob demanda nos dois perfis.
       if (!answer) {
         answer = getEventAnswer(messageText);
       }
 
-      // 4. Somente perguntas que não foram tratadas acima chegam à Groq.
       if (!answer) {
         const response = await fetch(GROQ_URL, {
           method: "POST",
@@ -630,7 +660,7 @@ router.post(
           signal: AbortSignal.timeout(45000),
         });
 
-        const data = await response.json() as {
+        const data = (await response.json()) as {
           choices?: Array<{ message?: { content?: string } }>;
         };
 
