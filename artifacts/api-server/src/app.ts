@@ -1,6 +1,4 @@
-
-
-import express, { type Express } from "express";
+import express, { type Express, type RequestHandler } from "express";
 import path from "node:path";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
@@ -15,6 +13,37 @@ if (!sessionSecret) {
 }
 
 app.set("trust proxy", 1);
+
+const allowedOrigins = new Set([
+  "https://site-stormex.pages.dev",
+  "https://site-stormex.onrender.com",
+]);
+
+const corsMiddleware: RequestHandler = (req, res, next) => {
+  const origin = req.get("Origin");
+
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Vary", "Origin");
+  }
+
+  if (req.method === "OPTIONS") {
+    if (!origin || !allowedOrigins.has(origin)) {
+      res.status(403).end();
+      return;
+    }
+
+    res.status(204).end();
+    return;
+  }
+
+  next();
+};
+
+app.use(corsMiddleware);
 
 app.use(
   pinoHttp({
@@ -42,16 +71,13 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 
 app.use("/api", router);
 
-// Caminho dos arquivos da interface
 const frontendPath = path.resolve(
   process.cwd(),
   "../stormex-ai/dist/public",
 );
 
-// Disponibiliza os arquivos do frontend
 app.use(express.static(frontendPath));
 
-// Entrega a página principal
 app.get(/^(?!\/api).*/, (_req, res) => {
   res.sendFile(path.join(frontendPath, "index.html"));
 });

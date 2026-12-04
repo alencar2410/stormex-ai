@@ -18,7 +18,7 @@ export const ownerSession: RequestHandler = (req, res, next) => {
       httpOnly: true,
       maxAge: SESSION_MAX_AGE,
       path: "/api",
-      sameSite: "lax",
+      sameSite: req.secure ? "none" : "lax",
       secure: req.secure,
       signed: true,
     });
