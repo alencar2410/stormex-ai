@@ -3467,3 +3467,132 @@ body {
     transition: none;
   }
 }
+
+/* =========================================
+   STORMEX AI — LIQUID GLASS / CONTRASTE FINAL
+========================================= */
+
+/* FUNDO: BRANCO COM AZUL VISÍVEL E HARMONIOSO */
+.stormex-shell {
+  background:
+    radial-gradient(
+      ellipse at 5% 10%,
+      rgba(1, 164, 255, 0.20) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 95% 90%,
+      rgba(1, 164, 255, 0.17) 0%,
+      transparent 45%
+    ),
+    linear-gradient(
+      125deg,
+      #ffffff 0%,
+      #f7fbff 25%,
+      #eaf6ff 58%,
+      #d9efff 100%
+    ) !important;
+}
+
+/* ÁREA PRINCIPAL */
+.main-workspace {
+  background:
+    radial-gradient(
+      ellipse at 80% 15%,
+      rgba(1, 164, 255, 0.15),
+      transparent 48%
+    ),
+    linear-gradient(
+      135deg,
+      #ffffff 0%,
+      #f7fbff 35%,
+      #eaf6ff 72%,
+      #e0f2ff 100%
+    ) !important;
+}
+
+.chat-stage,
+.conversation-view,
+.message-list {
+  background: transparent !important;
+}
+
+/* MENSAGENS DO USUÁRIO: AZUL COM TEXTO BRANCO */
+.message-row-user .message-body {
+  color: #ffffff !important;
+  background: linear-gradient(
+    135deg,
+    #087bc1 0%,
+    #01a4ff 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  box-shadow:
+    0 8px 24px rgba(1, 100, 180, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+.message-row-user .message-body p,
+.message-row-user .message-author {
+  color: #ffffff !important;
+}
+
+/* MENSAGENS DA IA: TEXTO ESCURO E LEGÍVEL */
+.message-row-assistant .message-body {
+  color: #173b60 !important;
+}
+
+.message-row-assistant .message-body p,
+.message-row-assistant .message-author {
+  color: #173b60 !important;
+}
+
+/* AVATAR DO USUÁRIO */
+.message-avatar-user {
+  color: #ffffff !important;
+  background: #087bc1 !important;
+  border-color: rgba(1, 164, 255, 0.4) !important;
+}
+
+/* CARDS COM EFEITO DE VIDRO */
+.internal-info-card,
+.profile-choice-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78),
+    rgba(224, 243, 255, 0.68)
+  ) !important;
+
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+
+  box-shadow:
+    0 10px 35px rgba(5, 38, 89, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+
+/* FURAÇÃOZINHO: MANTÉM O CARD CLARO */
+.offensive-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.9),
+    rgba(224, 243, 255, 0.82)
+  ) !important;
+}
+
+/* TEXTOS SECUNDÁRIOS */
+.internal-card-label,
+.offensive-description,
+.offensive-rule,
+.offensive-streak-label {
+  color: #365675 !important;
+}
+
+/* CABEÇALHO TRANSLÚCIDO */
+.topbar {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-bottom: 1px solid rgba(1, 164, 255, 0.16) !important;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
