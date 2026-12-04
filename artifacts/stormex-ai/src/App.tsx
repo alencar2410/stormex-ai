@@ -551,11 +551,18 @@ function Home() {
 
       <aside className={`workspace-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="brand-lockup">
-          <img
-            src="/logo-stormex.svg"
-            alt="STORMEX"
-            className="brand-logo"
-          />
+          <a
+            href="https://site-stormex.onrender.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Acessar site da STORMEX"
+          >
+            <img
+              src="/logo-stormex.svg"
+              alt="STORMEX"
+              className="brand-logo"
+            />
+          </a>
 
           <button
             type="button"
