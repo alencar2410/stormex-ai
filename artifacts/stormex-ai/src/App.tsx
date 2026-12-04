@@ -179,6 +179,7 @@ function EventCards() {
     </div>
   );
 }
+
 function OffensiveCard({
   active,
   onActivate,
@@ -195,7 +196,10 @@ function OffensiveCard({
           className={`offensive-icon ${active ? 'offensive-icon-active' : 'offensive-icon-inactive'}`}
           aria-label={active ? 'Furacãozinho ativado' : 'Furacãozinho inativo'}
         >
-          <Tornado size={30} />
+          <Tornado
+            size={30}
+            className={active ? 'offensive-tornado-spin' : ''}
+          />
         </div>
 
         <div className="offensive-heading-copy">
@@ -246,45 +250,70 @@ function OffensiveCard({
         </div>
       </div>
 
-      <div className={`offensive-feedback ${active ? 'offensive-feedback-visible' : ''}`} aria-live="polite">
-        {active ? (
-          <>
-            <span className="offensive-feedback-icon">
-              <Trophy size={20} />
-            </span>
-            <span>
-              <strong>Ofensiva ativada!</strong>
-              Você engajou essa semana. Parabéns! 🎉
-            </span>
-          </>
-        ) : (
-          <>
-            <Info size={16} />
-            <span>
-              Sua participação faz a diferença. Mantenha sua ofensiva ativa!
-            </span>
-          </>
-        )}
-      </div>
-
-      <button
-        type="button"
-        className={`offensive-update-button ${active ? 'offensive-update-button-active' : ''}`}
-        onClick={onActivate}
-        disabled={active}
+      <div
+        className={`offensive-action-area ${active ? 'offensive-action-area-active' : ''}`}
       >
-        {active ? (
-          <>
-            <ShieldCheck size={18} />
-            Ofensiva atualizada
-          </>
-        ) : (
-          <>
-            <Tornado size={18} />
-            Atualizar ofensiva
-          </>
+        <div className="offensive-feedback" aria-live="polite">
+          {active ? (
+            <>
+              <span className="offensive-feedback-icon">
+                <ShieldCheck size={19} />
+              </span>
+              <span className="offensive-feedback-copy">
+                <strong>Ofensiva ativada!</strong>
+                <small>Você engajou essa semana. Parabéns!</small>
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="offensive-feedback-info">
+                <Info size={19} />
+              </span>
+              <span>
+                Sua participação faz a diferença. Mantenha sua ofensiva ativa!
+              </span>
+            </>
+          )}
+        </div>
+
+        {active && (
+          <div className="offensive-streak" aria-label="12 dias de ofensiva demonstrativos">
+            <span className="offensive-streak-icon">
+              <Tornado
+                size={29}
+                className="offensive-tornado-spin"
+              />
+            </span>
+
+            <strong className="offensive-streak-number">12</strong>
+
+            <span className="offensive-streak-label">
+              <strong>dias de ofensiva</strong>
+              <small>Continue assim!</small>
+            </span>
+          </div>
         )}
-      </button>
+
+        <button
+          type="button"
+          className={`offensive-update-button ${active ? 'offensive-update-button-active' : ''}`}
+          onClick={onActivate}
+          disabled={active}
+          aria-pressed={active}
+        >
+          {active ? (
+            <>
+              <ShieldCheck size={19} />
+              Ofensiva atualizada
+            </>
+          ) : (
+            <>
+              <Tornado size={20} />
+              Atualizar ofensiva
+            </>
+          )}
+        </button>
+      </div>
     </article>
   );
 }

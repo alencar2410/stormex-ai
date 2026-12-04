@@ -2737,3 +2737,238 @@ input:focus-visible {
     transition-duration: .01ms;
   }
 }
+
+/* =========================================
+   FURACÃOZINHO STORMEX — NOVO RODAPÉ
+========================================= */
+
+.offensive-action-area {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid #d8eaf8;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f7fbff 0%, #eaf5ff 100%);
+}
+
+.offensive-action-area .offensive-feedback {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #41617d;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.offensive-feedback-info {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #dceeff;
+  color: #087bc1;
+}
+
+.offensive-feedback-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #d9f4e7;
+  color: #168653;
+}
+
+.offensive-feedback-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.offensive-feedback-copy strong {
+  color: #126c48;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.offensive-feedback-copy small {
+  color: #58766b;
+  font-size: 11px;
+}
+
+.offensive-streak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #c7e4fa;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 5px 16px rgba(5, 38, 89, 0.06);
+  animation: offensive-streak-appear 0.55s ease both;
+}
+
+.offensive-streak-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #e2f2ff;
+  color: #087bc1;
+}
+
+.offensive-streak-number {
+  color: #087bc1;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1.5px;
+}
+
+.offensive-streak-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.offensive-streak-label strong {
+  color: #123c60;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.offensive-streak-label small {
+  color: #7790a6;
+  font-size: 11px;
+}
+
+.offensive-update-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid #087bc1;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #087bc1, #052659);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  box-shadow: 0 5px 13px rgba(8, 123, 193, 0.2);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.offensive-update-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 19px rgba(8, 123, 193, 0.28);
+}
+
+.offensive-update-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.offensive-update-button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.offensive-update-button-active {
+  border-color: #b8e5cf;
+  background: #e6f7ee;
+  color: #168653;
+  box-shadow: none;
+}
+
+.offensive-tornado-spin {
+  animation: offensive-tornado-rotation 1.1s ease-in-out 3;
+}
+
+.offensive-icon-active {
+  background: #e2f2ff;
+  color: #087bc1;
+  box-shadow: 0 0 0 5px rgba(8, 123, 193, 0.08);
+}
+
+.offensive-action-area-active {
+  border-color: #c8e9d7;
+  background: linear-gradient(135deg, #f5fff9, #eaf7ff);
+}
+
+@keyframes offensive-tornado-rotation {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: rotate(180deg) scale(1.18);
+  }
+  70% {
+    transform: rotate(360deg) scale(1.08);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes offensive-streak-appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .offensive-action-area {
+    gap: 13px;
+    padding: 13px;
+  }
+
+  .offensive-streak {
+    padding: 11px;
+  }
+
+  .offensive-streak-number {
+    font-size: 30px;
+  }
+
+  .offensive-update-button {
+    min-height: 46px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offensive-tornado-spin,
+  .offensive-streak {
+    animation: none;
+  }
+}
