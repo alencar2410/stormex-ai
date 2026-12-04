@@ -3647,3 +3647,136 @@ body {
 .profile-choice-card small {
   color: #24527b !important;
 }
+
+/* =========================================
+   STORMEX AI — LIQUID GLASS FINAL
+   MAIS BRANCO + AZUL COM CONTRASTE
+========================================= */
+
+/* FUNDO PRINCIPAL: BRANCO DOMINANTE E TRANSIÇÃO AZUL */
+.stormex-shell {
+  background:
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgba(1, 132, 220, 0.24) 0%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 0% 15%,
+      rgba(1, 164, 255, 0.10) 0%,
+      transparent 38%
+    ),
+    linear-gradient(
+      125deg,
+      #ffffff 0%,
+      #ffffff 35%,
+      #f3f9ff 62%,
+      #dceeff 100%
+    ) !important;
+}
+
+/* ÁREA DO CHAT */
+.main-workspace {
+  background:
+    radial-gradient(
+      ellipse at 95% 95%,
+      rgba(1, 132, 220, 0.15),
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      #ffffff 0%,
+      #ffffff 42%,
+      #f1f8ff 75%,
+      #e5f2ff 100%
+    ) !important;
+}
+
+/* RESPOSTAS DA IA: AZUL ESCURO LEGÍVEL */
+.message-row-assistant .message-body,
+.message-row-assistant .message-body p,
+.message-row-assistant .message-body li,
+.message-row-assistant .message-body strong,
+.message-row-assistant .message-body em,
+.message-row-assistant .message-body h1,
+.message-row-assistant .message-body h2,
+.message-row-assistant .message-body h3 {
+  color: #052659 !important;
+}
+
+/* AUTOR DA MENSAGEM */
+.message-row-assistant .message-author {
+  color: #0875b9 !important;
+}
+
+/* TELA INICIAL */
+.chat-stage h1,
+.chat-stage h2,
+.chat-stage h3 {
+  color: #052659 !important;
+}
+
+/* CARDS DE PERFIL COM VIDRO MAIS EVIDENTE */
+.profile-choice-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(232, 245, 255, 0.78)
+  ) !important;
+
+  border: 1px solid rgba(1, 132, 220, 0.28) !important;
+
+  box-shadow:
+    0 12px 32px rgba(5, 38, 89, 0.11),
+    0 2px 8px rgba(1, 132, 220, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* TODOS OS TEXTOS DOS CARDS */
+.profile-choice-card,
+.profile-choice-card * {
+  color: #052659 !important;
+}
+
+/* DESCRIÇÕES */
+.profile-choice-card p,
+.profile-choice-card span,
+.profile-choice-card small {
+  color: #244d75 !important;
+}
+
+/* ÍCONES */
+.profile-choice-card svg {
+  color: #087bc1 !important;
+  stroke: #087bc1 !important;
+}
+
+/* CARD DO FURAÇÃOZINHO */
+.internal-info-card,
+.offensive-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(229, 243, 255, 0.82)
+  ) !important;
+
+  border: 1px solid rgba(1, 132, 220, 0.20) !important;
+
+  box-shadow:
+    0 10px 30px rgba(5, 38, 89, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+}
+
+/* CABEÇALHO COM TRANSPARÊNCIA */
+.topbar {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-bottom: 1px solid rgba(1, 132, 220, 0.18) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
