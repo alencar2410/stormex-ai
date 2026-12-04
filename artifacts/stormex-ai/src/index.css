@@ -3996,3 +3996,30 @@ body {
   backdrop-filter: blur(24px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
 }
+/* AJUSTE FINAL — TEXTO DA STORMEX AI E FUNDO */
+
+/* Respostas da STORMEX AI: texto escuro e legível */
+.message-row-assistant .message-body,
+.message-row-assistant .message-body p,
+.message-row-assistant .message-body li,
+.message-row-assistant .message-body span,
+.message-row-assistant .message-body strong,
+.message-row-assistant .message-body h1,
+.message-row-assistant .message-body h2,
+.message-row-assistant .message-body h3 {
+  color: #052659 !important;
+}
+
+/* Links e destaques da resposta */
+.message-row-assistant .message-body a {
+  color: #087bc1 !important;
+}
+
+/* Fundo azul mais amplo e equilibrado */
+.stormex-shell {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(1, 164, 255, 0.20), transparent 65%),
+    radial-gradient(ellipse at 12% 18%, rgba(194, 232, 255, 0.55), transparent 55%),
+    radial-gradient(ellipse at 88% 82%, rgba(1, 164, 255, 0.13), transparent 58%),
+    linear-gradient(135deg, #ffffff 0%, #f3faff 45%, #e5f4ff 100%) !important;
+}
