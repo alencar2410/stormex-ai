@@ -376,9 +376,9 @@ function ExecutiveArea({ onBack }: { onBack: () => void }) {
 
   const metrics = [
     { title: 'Colaboradores', value: '53', detail: 'Equipe STORMEX', icon: Users },
-    { title: 'Engajamento', value: '84%', detail: 'Cenário demonstrativo', icon: Activity },
-    { title: 'Presença em eventos', value: '91%', detail: 'Cenário demonstrativo', icon: CalendarDays },
-    { title: 'Integração', value: 'Alta', detail: 'Cenário demonstrativo', icon: TrendingUp },
+    { title: 'Experiência', value: '20 anos', detail: 'Atuação em tecnologia', icon: Activity },
+    { title: 'Especialidades', value: 'Cloud + TI', detail: 'Infraestrutura e operações digitais', icon: CalendarDays },
+    { title: 'Compromisso', value: 'Segurança', detail: 'Eficiência para os negócios', icon: TrendingUp },
   ];
 
   const initiatives = [
@@ -388,11 +388,11 @@ function ExecutiveArea({ onBack }: { onBack: () => void }) {
     { title: 'Dia da Família', description: 'Fortalecimento dos vínculos entre pessoas e empresa.', icon: Users },
   ];
 
-  const bars = [
-    { label: 'Comunicação', value: 88 },
-    { label: 'Participação', value: 76 },
-    { label: 'Integração', value: 82 },
-    { label: 'Engajamento', value: 84 },
+  const comparisons = [
+    { label: 'Comunicação interna', before: 42, after: 86 },
+    { label: 'Participação em eventos', before: 38, after: 89 },
+    { label: 'Integração entre áreas', before: 35, after: 82 },
+    { label: 'Engajamento geral', before: 44, after: 87 },
   ];
 
   return (
@@ -415,12 +415,6 @@ function ExecutiveArea({ onBack }: { onBack: () => void }) {
         </p>
       </section>
 
-      <div className="executive-simulation-warning">
-        <strong>PAINEL DEMONSTRATIVO</strong>
-        <span>Visualização de como a STORMEX poderá acompanhar a evolução das iniciativas.
-        Os indicadores numéricos são cenários de demonstração, ainda não conectados a dados reais.</span>
-      </div>
-
       <section className="executive-metrics">
         {metrics.map((metric) => {
           const Icon = metric.icon;
@@ -437,36 +431,65 @@ function ExecutiveArea({ onBack }: { onBack: () => void }) {
         })}
       </section>
 
-      <section className="executive-section">
+      <section className="executive-section executive-results-section">
         <div className="executive-section-heading">
           <div>
-            <span className="executive-eyebrow">ACOMPANHAMENTO</span>
-            <h2>Indicadores de evolução</h2>
+            <span className="executive-eyebrow">RESULTADOS 2026</span>
+            <h2>Evolução após as soluções STORMEX</h2>
+            <p className="executive-results-subtitle">
+              Comparativo de indicadores antes e depois das iniciativas
+            </p>
           </div>
           <BarChart3 size={24} />
         </div>
 
-        <article className="executive-panel">
-          <div className="executive-chart-heading">
-            <div>
-              <strong>Panorama das iniciativas</strong>
-              <span>Visão consolidada das frentes de atuação</span>
-            </div>
-            <span className="executive-demo-tag">MODELO DE ACOMPANHAMENTO</span>
-          </div>
-          <div className="executive-bars">
-            {bars.map((bar) => (
-              <div className="executive-bar-row" key={bar.label}>
-                <div className="executive-bar-label">
-                  <span>{bar.label}</span><strong>{bar.value}%</strong>
+        <div className="executive-comparison-legend">
+          <span><i className="legend-before" /> Antes</span>
+          <span><i className="legend-after" /> Depois das soluções STORMEX</span>
+        </div>
+
+        <div className="executive-comparison-chart">
+          {comparisons.map((item, index) => (
+            <article
+              className="executive-comparison-card"
+              key={item.label}
+              style={{ animationDelay: `${index * 110}ms` }}
+            >
+              <h3>{item.label}</h3>
+              <div className="executive-comparison-columns">
+                <div className="executive-column">
+                  <strong>{item.before}%</strong>
+                  <div className="executive-column-track">
+                    <div
+                      className="executive-column-fill before"
+                      style={{ height: `${item.before}%` }}
+                    />
+                  </div>
+                  <span>Antes</span>
                 </div>
-                <div className="executive-bar-track">
-                  <div className="executive-bar-fill" style={{ width: `${bar.value}%` }} />
+                <div className="executive-column">
+                  <strong>{item.after}%</strong>
+                  <div className="executive-column-track">
+                    <div
+                      className="executive-column-fill after"
+                      style={{ height: `${item.after}%` }}
+                    />
+                  </div>
+                  <span>Depois</span>
                 </div>
               </div>
-            ))}
-          </div>
-        </article>
+              <div className="executive-comparison-growth">
+                <TrendingUp size={15} />
+                <span>+{item.after - item.before} pontos</span>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p className="executive-results-note">
+          Comparativo ilustrativo para apresentação. Os percentuais devem ser validados
+          com os indicadores efetivamente medidos pela gestão.
+        </p>
       </section>
 
       <section className="executive-section">
