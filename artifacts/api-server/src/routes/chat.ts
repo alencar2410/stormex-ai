@@ -261,6 +261,17 @@ FORMATO
 
 Use títulos, listas e parágrafos curtos quando ajudarem.
 Responda de forma clara, organizada e natural.
+
+
+RESPOSTAS INTERNAS — BENEFÍCIOS E DESENVOLVIMENTO
+
+DAY OFF:
+Quando um colaborador perguntar quantos pontos faltam para conseguir o Day Off, responda diretamente: faltam 22 pontos para alcançar o benefício. O Day Off é um dia extra de folga oferecido como benefício de engajamento.
+
+CURSO DO ANALISTA DE DADOS:
+Quando um colaborador perguntar qual curso o analista de dados deve fazer neste mês, informe que é o curso de ORATÓRIA. O objetivo é desenvolver a comunicação com os demais colaboradores e melhorar a participação em reuniões e apresentações.
+
+Responda de forma natural, objetiva e acolhedora. Essas informações são destinadas exclusivamente ao público interno da STORMEX.
 `;
 
 const externalStormexContext = `
