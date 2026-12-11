@@ -5608,3 +5608,84 @@ body {
     width: 49px;
   }
 }
+
+
+/* CORRECAO URGENTE — CONTRASTE DOS CARDS DE EVENTO STORMEX */
+.stormex-flip-card,
+.stormex-flip-inner,
+.stormex-flip-face {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.stormex-flip-front-content,
+.stormex-flip-back-content,
+.stormex-flip-back-brand {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.stormex-flip-front-content h3,
+.stormex-flip-back-content h3 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(0, 10, 30, .55) !important;
+}
+
+.stormex-flip-front-content p,
+.stormex-flip-detail strong {
+  color: #eaf7ff !important;
+  -webkit-text-fill-color: #eaf7ff !important;
+  text-shadow: 0 1px 8px rgba(0, 10, 30, .45);
+}
+
+.stormex-flip-overline,
+.stormex-flip-back-brand span,
+.stormex-flip-detail span {
+  color: #9fe1ff !important;
+  -webkit-text-fill-color: #9fe1ff !important;
+  text-shadow: 0 1px 8px rgba(0, 10, 30, .5);
+}
+
+.stormex-flip-detail > svg {
+  color: #65d0ff !important;
+  stroke: #65d0ff !important;
+}
+
+.stormex-flip-button,
+.stormex-flip-back-button {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: linear-gradient(110deg, #079ce8, #0569b8) !important;
+  border: 1px solid rgba(174, 232, 255, .8) !important;
+  text-shadow: 0 1px 4px rgba(0, 20, 50, .35);
+  box-shadow: 0 7px 22px rgba(1, 132, 220, .32) !important;
+}
+
+.stormex-flip-back-brand img {
+  opacity: 1 !important;
+}
+
+.stormex-flip-tag {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+@media (max-width: 640px) {
+  .stormex-flip-front-content,
+  .stormex-flip-back {
+    padding: 18px !important;
+  }
+
+  .stormex-flip-front-content h3,
+  .stormex-flip-back-content h3 {
+    font-size: 24px !important;
+    line-height: 1.2 !important;
+  }
+
+  .stormex-flip-front-content p,
+  .stormex-flip-detail strong {
+    font-size: 12px !important;
+    line-height: 1.55 !important;
+  }
+}
